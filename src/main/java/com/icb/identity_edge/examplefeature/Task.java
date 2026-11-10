@@ -1,4 +1,4 @@
-package com.icb.examplefeature;
+package com.icb.identity_edge.examplefeature;
 
 import jakarta.persistence.*;
 import org.jspecify.annotations.Nullable;

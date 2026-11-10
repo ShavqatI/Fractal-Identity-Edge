@@ -1,4 +1,4 @@
-package com.icb.examplefeature;
+package com.icb.identity_edge.examplefeature;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

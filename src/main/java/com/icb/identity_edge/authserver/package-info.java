@@ -1,4 +1,4 @@
 @NullMarked
-package com.icb.authserver;
+package com.icb.identity_edge.authserver;
 
 import org.jspecify.annotations.NullMarked;

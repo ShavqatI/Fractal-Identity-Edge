@@ -1,4 +1,4 @@
-package com.icb.examplefeature.ui;
+package com.icb.identity_edge.examplefeature.ui;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.notification.Notification;

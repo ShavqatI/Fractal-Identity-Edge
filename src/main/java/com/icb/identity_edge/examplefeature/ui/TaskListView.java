@@ -1,8 +1,8 @@
-package com.icb.examplefeature.ui;
+package com.icb.identity_edge.examplefeature.ui;
 
-import com.icb.base.ui.ViewTitle;
-import com.icb.examplefeature.Task;
-import com.icb.examplefeature.TaskService;
+import com.icb.identity_edge.base.ui.ViewTitle;
+import com.icb.identity_edge.examplefeature.Task;
+import com.icb.identity_edge.examplefeature.TaskService;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.datepicker.DatePicker;

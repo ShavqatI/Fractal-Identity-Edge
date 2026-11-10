@@ -1,4 +1,4 @@
-package com.icb;
+package com.icb.identity_edge;
 
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.page.AppShellConfigurator;

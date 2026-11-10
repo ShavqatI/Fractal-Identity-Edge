@@ -1,4 +1,4 @@
-package com.icb.base.ui;
+package com.icb.identity_edge.base.ui;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.applayout.DrawerToggle;

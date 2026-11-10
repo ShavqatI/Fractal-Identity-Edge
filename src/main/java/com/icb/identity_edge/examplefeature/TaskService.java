@@ -1,4 +1,4 @@
-package com.icb.examplefeature;
+package com.icb.identity_edge.examplefeature;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Pageable;

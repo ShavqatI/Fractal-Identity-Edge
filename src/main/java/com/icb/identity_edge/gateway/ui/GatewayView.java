@@ -1,6 +1,6 @@
-package com.icb.gateway.ui;
+package com.icb.identity_edge.gateway.ui;
 
-import com.icb.base.ui.ViewTitle;
+import com.icb.identity_edge.base.ui.ViewTitle;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Menu;
