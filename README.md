@@ -14,11 +14,11 @@ From the project folder:
 ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
 ```
 
-No system Maven required — the wrapper is included. Then open **http://localhost:8080**.
+No system Maven required — the wrapper is included. Then open **http://localhost:7000**.
 
 The first start takes ~30 seconds while Maven downloads dependencies. You'll get a runnable **Task List** app: a data grid (Description / Due Date / Creation Date), a Create button, and an empty-state message. When you see that, you're running.
 
-> **Port 8080 already in use?** Stop the other process, or set `server.port=8081` in `src/main/resources/application.properties` and open that port instead.
+> **Port 7000 already in use?** Stop the other process, or set `server.port: 7001` in `src/main/resources/application.yml` (or the `PORT` environment variable) and open that port instead.
 >
 > **To stop the app:** press `Ctrl+C` in the terminal (or the red Stop button if you launched from your IDE).
 
@@ -32,7 +32,7 @@ Running with `spring-boot:run` works, but Java code changes need a restart. For 
 
 This is what makes the edit-and-see-it loop feel instant — and it's required for the AI edits in [Vaadin Copilot](https://vaadin.com/docs/latest/tools/copilot).
 
-> **Run the app one way at a time.** `./mvnw spring-boot:run`, your IDE, and the Dev Loop all serve on port 8080, so stop one before starting another. If an AI coding agent edits the code for you, use the Dev Loop instead of the IDE — see [Agentic Development](#agentic-development).
+> **Run the app one way at a time.** `./mvnw spring-boot:run`, your IDE, and the Dev Loop all serve on port 7000, so stop one before starting another. If an AI coding agent edits the code for you, use the Dev Loop instead of the IDE — see [Agentic Development](#agentic-development).
 
 ---
 
@@ -89,7 +89,7 @@ Once it is enabled, start the application through the Dev Loop, and leave the pa
 ```
 
 The Dev Loop owns the application process and brings its own Hotswap Agent, so do not also start the application with
-`./mvnw spring-boot:run` or an IDE run or debug configuration: the second launcher fights the Dev Loop for port 8080. Use
+`./mvnw spring-boot:run` or an IDE run or debug configuration: the second launcher fights the Dev Loop for port 7000. Use
 `.vaadin/vaadin-dev status` to see whether the application is running, and `.vaadin/vaadin-dev restart` instead of
 restarting it from the IDE.
 
@@ -120,10 +120,10 @@ docker build --secret id=proKey,src=$HOME/.vaadin/proKey -t my-application:lates
 To run the image, run:
 
 ```bash
-docker run -p 8080:8080 -m 2g my-application:latest
+docker run -p 7000:7000 -m 2g my-application:latest
 ```
 
-The application is then available at http://localhost:8080. The `-m` option sets the memory limit of the container. The
+The application is then available at http://localhost:7000. The `-m` option sets the memory limit of the container. The
 application uses up to 75% of it for the Java heap, which holds the UI state of all users, so adjust the limit to fit
 your application.
 
