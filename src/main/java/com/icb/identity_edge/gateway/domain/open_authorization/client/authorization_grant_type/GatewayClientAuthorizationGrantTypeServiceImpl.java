@@ -8,7 +8,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
-class ClientAuthorizationGrantTypeServiceImpl implements ClientAuthorizationGrantTypeService {
+class GatewayClientAuthorizationGrantTypeServiceImpl implements ClientAuthorizationGrantTypeService {
 
     @Override
     @Transactional

@@ -7,7 +7,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
-class CorsConfigServiceImpl implements CorsConfigService {
+class GatewayCorsConfigServiceImpl implements CorsConfigService {
 
     @Override
     public Mono<CorsConfigResponse> create(CorsConfigRequest dto) {

@@ -7,7 +7,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
-class AuthenticationMethodServiceImpl implements AuthenticationMethodService {
+class GatewayAuthenticationMethodServiceImpl implements AuthenticationMethodService {
 
     @Override
     public Mono<AuthenticationMethodResponse> create(AuthenticationMethodRequest dto) {

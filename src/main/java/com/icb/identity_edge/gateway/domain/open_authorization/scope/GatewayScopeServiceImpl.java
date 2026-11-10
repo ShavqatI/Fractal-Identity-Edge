@@ -7,7 +7,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
-class ScopeServiceImpl implements ScopeService {
+class GatewayScopeServiceImpl implements ScopeService {
 
     @Override
     public Mono<ScopeResponse> create(ScopeRequest dto) {

@@ -7,7 +7,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
-class AuthorizationGrantTypeServiceImpl implements AuthorizationGrantTypeService {
+class GatewayAuthorizationGrantTypeServiceImpl implements AuthorizationGrantTypeService {
 
     @Override
     public Mono<AuthorizationGrantTypeResponse> create(AuthorizationGrantTypeRequest dto) {

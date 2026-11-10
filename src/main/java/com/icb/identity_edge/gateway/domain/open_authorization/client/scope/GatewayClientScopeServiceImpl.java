@@ -8,7 +8,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
-class ClientScopeServiceImpl implements ClientScopeService {
+class GatewayClientScopeServiceImpl implements ClientScopeService {
 
     @Override
     @Transactional

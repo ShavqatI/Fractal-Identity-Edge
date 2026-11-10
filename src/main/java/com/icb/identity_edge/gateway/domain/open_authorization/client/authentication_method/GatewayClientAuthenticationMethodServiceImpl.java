@@ -8,7 +8,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
-class ClientAuthenticationMethodServiceImpl implements ClientAuthenticationMethodService {
+class GatewayClientAuthenticationMethodServiceImpl implements ClientAuthenticationMethodService {
 
     @Override
     @Transactional

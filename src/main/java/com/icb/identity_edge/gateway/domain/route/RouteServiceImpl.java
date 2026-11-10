@@ -2,7 +2,6 @@ package com.icb.identity_edge.gateway.domain.route;
 
 import com.icb.identity_edge.gateway.domain.route.dto.RouteRequest;
 import com.icb.identity_edge.gateway.domain.route.dto.RouteResponse;
-import org.springframework.cloud.gateway.route.RouteDefinition;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
@@ -47,10 +46,6 @@ class RouteServiceImpl implements RouteService {
     @Override
     @Transactional
     public Mono<Void> delete(Long id) {
-        return null;
-    }
-
-    public Flux<RouteDefinition> toRouteDefinition() {
         return null;
     }
 
