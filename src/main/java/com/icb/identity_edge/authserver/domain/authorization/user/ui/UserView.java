@@ -2,6 +2,7 @@ package com.icb.identity_edge.authserver.domain.authorization.user.ui;
 
 import com.icb.identity_edge.authserver.domain.authorization.user.UserService;
 import com.icb.identity_edge.authserver.domain.authorization.user.dto.UserResponse;
+import com.icb.identity_edge.authserver.domain.authorization.user.role.ui.UserRoleView;
 import com.icb.identity_edge.base.ui.ViewTitle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -75,6 +76,14 @@ class UserView extends VerticalLayout {
         save.addThemeVariants(ButtonVariant.PRIMARY);
         var cancel = new Button("Cancel", event -> dialog.close());
         dialog.getFooter().add(cancel, save);
+
+        if (user != null) {
+            var roles = new Button("Roles", event -> {
+                dialog.close();
+                getUI().ifPresent(ui -> ui.navigate(UserRoleView.class, user.id()));
+            });
+            dialog.getFooter().addComponentAsFirst(roles);
+        }
         dialog.open();
     }
 }
