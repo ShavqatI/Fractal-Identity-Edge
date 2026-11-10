@@ -1,0 +1,22 @@
+package com.icb.authserver.ui;
+
+import com.icb.base.ui.ViewTitle;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.Menu;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+
+/**
+ * Top-level "Authorization-Server" section. Views routed under
+ * {@code authorization-server/...} appear as its submenu items.
+ */
+@Route("authorization-server")
+@PageTitle("Authorization-Server")
+@Menu(order = 1, icon = "vaadin:key", title = "Authorization-Server")
+class AuthorizationServerView extends VerticalLayout {
+
+    AuthorizationServerView() {
+        add(new ViewTitle("Authorization-Server"), new Paragraph("Authorization server configuration."));
+    }
+}

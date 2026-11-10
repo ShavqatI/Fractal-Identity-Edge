@@ -15,6 +15,10 @@ import com.vaadin.flow.router.Layout;
 import com.vaadin.flow.server.menu.MenuConfiguration;
 import com.vaadin.flow.server.menu.MenuEntry;
 
+import java.util.LinkedHashMap;
+import java.util.Optional;
+import java.util.Set;
+
 @Layout
 public final class MainLayout extends AppLayout {
 
@@ -51,11 +55,39 @@ public final class MainLayout extends AppLayout {
         return footer;
     }
 
+    /**
+     * Builds the side navigation from the {@code @Menu} entries. An entry whose route is nested
+     * under another entry's route (e.g. {@code gateway/routes} under {@code gateway}) is shown
+     * as a submenu item of that entry.
+     */
     private SideNav createSideNav() {
         var nav = new SideNav();
         nav.setMinWidth(200, Unit.PIXELS);
-        MenuConfiguration.getMenuEntries().forEach(entry -> nav.addItem(createSideNavItem(entry)));
+
+        var items = new LinkedHashMap<String, SideNavItem>();
+        MenuConfiguration.getMenuEntries()
+                .forEach(entry -> items.put(normalizePath(entry.path()), createSideNavItem(entry)));
+
+        items.forEach((path, item) -> findParentPath(path, items.keySet())
+                .map(items::get)
+                .ifPresentOrElse(parent -> parent.addItem(item), () -> nav.addItem(item)));
         return nav;
+    }
+
+    private static String normalizePath(String path) {
+        return path.replaceAll("^/+|/+$", "");
+    }
+
+    private static Optional<String> findParentPath(String path, Set<String> paths) {
+        var candidate = path;
+        int slash;
+        while ((slash = candidate.lastIndexOf('/')) > 0) {
+            candidate = candidate.substring(0, slash);
+            if (paths.contains(candidate)) {
+                return Optional.of(candidate);
+            }
+        }
+        return Optional.empty();
     }
 
     private SideNavItem createSideNavItem(MenuEntry menuEntry) {
