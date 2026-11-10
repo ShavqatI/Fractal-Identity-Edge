@@ -1,0 +1,13 @@
+# Test / staging profile.
+spring:
+  jpa:
+    # Recreate the schema on each start so tests run against a clean database.
+    hibernate:
+      ddl-auto: create-drop
+
+vaadin:
+  launch-browser: false
+
+logging:
+  level:
+    com.icb: info

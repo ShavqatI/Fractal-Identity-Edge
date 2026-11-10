@@ -1,0 +1,20 @@
+# Common configuration shared by all profiles.
+# Profile-specific overrides live in application-{dev,test,prod}.yml.
+spring:
+  application:
+    name: identity-edge
+  profiles:
+    # Default profile when none is set explicitly.
+    # Override with SPRING_PROFILES_ACTIVE or --spring.profiles.active (the Dockerfile uses prod).
+    default: dev
+
+server:
+  port: ${PORT:8080}
+
+logging:
+  level:
+    org.atmosphere: warn
+
+vaadin:
+  # For more information https://vaadin.com/docs/latest/flow/integrations/spring/configuration#special-configuration-parameters
+  allowed-packages: com.vaadin,org.vaadin,com.flowingcode,com.icb
