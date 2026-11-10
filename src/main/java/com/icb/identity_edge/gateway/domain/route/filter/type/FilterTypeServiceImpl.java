@@ -6,42 +6,36 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-
 @Service
 class FilterTypeServiceImpl implements FilterTypeService {
 
     @Override
-    public Mono<FilterType> create(FilterTypeRequest dto) {
+    public Mono<FilterTypeResponse> create(FilterTypeRequest dto) {
         return null;
     }
 
     @Override
-    public Flux<FilterType> findAll() {
+    public Flux<FilterTypeResponse> findAll() {
         return null;
     }
 
     @Override
-    public Mono<FilterType> findById(Long id) {
+    public Mono<FilterTypeResponse> findById(Long id) {
         return null;
     }
 
     @Override
-    public Mono<FilterType> findByName(String name) {
+    public Mono<FilterTypeResponse> findByName(String name) {
         return null;
     }
 
     @Override
-    public Mono<FilterType> update(Long id, FilterTypeRequest dto) {
+    public Mono<FilterTypeResponse> update(Long id, FilterTypeRequest dto) {
         return null;
     }
 
     @Override
     public Mono<Void> delete(Long id) {
-        return null;
-    }
-
-    @Override
-    public Mono<FilterTypeResponse> toDTO(FilterType filterType) {
         return null;
     }
 }

@@ -12,35 +12,30 @@ class UserRoleServiceImpl implements UserRoleService {
 
     @Override
     @Transactional
-    public UserRole create(Long userId, UserRoleRequest dto) {
+    public UserRoleResponse create(Long userId, UserRoleRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<UserRole> findAllByUserId(Long userId) {
+    public List<UserRoleResponse> findAllByUserId(Long userId) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public UserRole findById(Long userId, Long id) {
+    public UserRoleResponse findById(Long userId, Long id) {
         return null;
     }
 
     @Override
     @Transactional
-    public UserRole update(Long userId, Long id, UserRoleRequest dto) {
+    public UserRoleResponse update(Long userId, Long id, UserRoleRequest dto) {
         return null;
     }
 
     @Override
     @Transactional
     public void delete(Long userId, Long id) {
-    }
-
-    @Override
-    public UserRoleResponse toDTO(UserRole userRole) {
-        return null;
     }
 }

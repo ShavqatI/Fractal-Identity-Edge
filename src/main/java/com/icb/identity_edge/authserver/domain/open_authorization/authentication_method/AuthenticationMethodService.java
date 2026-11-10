@@ -7,12 +7,11 @@ import java.util.List;
 
 public interface AuthenticationMethodService {
 
-    AuthenticationMethod create(AuthenticationMethodRequest dto);
-    List<AuthenticationMethod> findAll();
-    AuthenticationMethod findById(Long id);
-    AuthenticationMethod findByName(String name);
-    AuthenticationMethod update(Long id, AuthenticationMethodRequest dto);
+    AuthenticationMethodResponse create(AuthenticationMethodRequest dto);
+    List<AuthenticationMethodResponse> findAll();
+    AuthenticationMethodResponse findById(Long id);
+    AuthenticationMethodResponse findByName(String name);
+    AuthenticationMethodResponse update(Long id, AuthenticationMethodRequest dto);
     void delete(Long id);
-    AuthenticationMethodResponse toDTO(AuthenticationMethod authenticationMethod);
 
 }

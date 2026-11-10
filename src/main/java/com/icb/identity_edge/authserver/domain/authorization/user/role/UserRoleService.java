@@ -7,10 +7,9 @@ import java.util.List;
 
 public interface UserRoleService {
 
-    UseRole create(Long userId, UserRoleRequest dto);
-    List<UserRole> findAllByUserId(Long userId);
-    UserRole findById(Long userId, Long id);
-    UserRole update(Long userId, Long id, UserRoleRequest dto);
+    UserRoleResponse create(Long userId, UserRoleRequest dto);
+    List<UserRoleResponse> findAllByUserId(Long userId);
+    UserRoleResponse findById(Long userId, Long id);
+    UserRoleResponse update(Long userId, Long id, UserRoleRequest dto);
     void delete(Long userId, Long id);
-    UserRoleResponse toDTO(UserRole userRole);
 }

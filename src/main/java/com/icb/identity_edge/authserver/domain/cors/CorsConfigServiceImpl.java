@@ -1,6 +1,5 @@
 package com.icb.identity_edge.authserver.domain.cors;
 
-
 import com.icb.identity_edge.authserver.domain.cors.dto.CorsConfigRequest;
 import com.icb.identity_edge.authserver.domain.cors.dto.CorsConfigResponse;
 import org.springframework.stereotype.Service;
@@ -13,45 +12,36 @@ class CorsConfigServiceImpl implements CorsConfigService {
 
     @Override
     @Transactional
-    public CorsConfig create(CorsConfigRequest dto) {
+    public CorsConfigResponse create(CorsConfigRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<CorsConfig> findAll() {
+    public List<CorsConfigResponse> findAll() {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public CorsConfig findById(Long id) {
+    public CorsConfigResponse findById(Long id) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public CorsConfig findByOrigin(String origin) {
+    public CorsConfigResponse findByOrigin(String origin) {
         return null;
     }
 
     @Override
     @Transactional
-    public CorsConfig update(Long id, CorsConfigRequest dto) {
+    public CorsConfigResponse update(Long id, CorsConfigRequest dto) {
         return null;
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-    }
-
-    @Override
-    public CorsConfigResponse toDTO(CorsConfig corsConfig) {
-        return null;
-    }
-
-    @Override
-    public void save(CorsConfig corsConfig) {
     }
 }

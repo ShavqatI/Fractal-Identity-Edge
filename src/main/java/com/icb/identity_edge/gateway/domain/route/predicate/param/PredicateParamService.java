@@ -7,12 +7,11 @@ import reactor.core.publisher.Mono;
 
 public interface PredicateParamService {
 
-    Mono<PredicateParam> create(Long routePredicateId, PredicateParamRequest dto);
-    Flux<PredicateParam> findAllByRoutePredicateId(Long routePredicateId);
-    Mono<PredicateParam> findById(Long routePredicateId, Long id);
-    Mono<PredicateParam> update(Long routePredicateId, Long id, PredicateParamRequest dto);
+    Mono<PredicateParamResponse> create(Long routePredicateId, PredicateParamRequest dto);
+    Flux<PredicateParamResponse> findAllByRoutePredicateId(Long routePredicateId);
+    Mono<PredicateParamResponse> findById(Long routePredicateId, Long id);
+    Mono<PredicateParamResponse> update(Long routePredicateId, Long id, PredicateParamRequest dto);
 
     Mono<Void> delete(Long routePredicateId, Long id);
 
-    Mono<PredicateParamResponse> toDTO(PredicateParam entity);
 }

@@ -7,10 +7,9 @@ import reactor.core.publisher.Mono;
 
 public interface RoutePredicateService {
 
-    Mono<RoutePredicate> create(Long routeId, RoutePredicateRequest dto);
-    Flux<RoutePredicate> findAllByRouteId(Long routeId);
-    Mono<RoutePredicate> findById(Long routeId, Long id);
-    Mono<RoutePredicate> update(Long routeId, Long id, RoutePredicateRequest dto);
+    Mono<RoutePredicateResponse> create(Long routeId, RoutePredicateRequest dto);
+    Flux<RoutePredicateResponse> findAllByRouteId(Long routeId);
+    Mono<RoutePredicateResponse> findById(Long routeId, Long id);
+    Mono<RoutePredicateResponse> update(Long routeId, Long id, RoutePredicateRequest dto);
     Mono<Void> delete(Long routeId, Long id);
-    Mono<RoutePredicateResponse> toDTO(RoutePredicate routePredicate);
 }

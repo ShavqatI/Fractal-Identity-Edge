@@ -1,6 +1,5 @@
 package com.icb.identity_edge.authserver.domain.resource;
 
-
 import com.icb.identity_edge.authserver.domain.resource.dto.ResourceRequest;
 import com.icb.identity_edge.authserver.domain.resource.dto.ResourceResponse;
 
@@ -8,15 +7,14 @@ import java.util.List;
 
 public interface ResourceService {
 
-    Resource create(ResourceRequest dto);
+    ResourceResponse create(ResourceRequest dto);
 
-    Resource findById(Long id);
+    ResourceResponse findById(Long id);
 
-    List<Resource> findAll();
+    List<ResourceResponse> findAll();
 
-    Resource update(Long id, ResourceRequest dto);
+    ResourceResponse update(Long id, ResourceRequest dto);
 
     void delete(Long id);
 
-    ResourceResponse toDTO(Resource resource);
 }

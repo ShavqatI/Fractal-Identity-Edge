@@ -7,11 +7,10 @@ import reactor.core.publisher.Mono;
 
 public interface PredicateTypeService {
 
-    Mono<PredicateType> create(PredicateTypeRequest dto);
-    Mono<PredicateType> findByName(String name);
-    Mono<PredicateType> findById(Long id);
-    Flux<PredicateType> findAll();
-    Mono<PredicateType> update(Long id, PredicateTypeRequest dto);
+    Mono<PredicateTypeResponse> create(PredicateTypeRequest dto);
+    Mono<PredicateTypeResponse> findByName(String name);
+    Mono<PredicateTypeResponse> findById(Long id);
+    Flux<PredicateTypeResponse> findAll();
+    Mono<PredicateTypeResponse> update(Long id, PredicateTypeRequest dto);
     Mono<Void> delete(Long id);
-    Mono<PredicateTypeResponse> toDTO(PredicateType predicateType);
 }

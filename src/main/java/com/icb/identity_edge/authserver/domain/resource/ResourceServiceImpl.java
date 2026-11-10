@@ -12,35 +12,30 @@ class ResourceServiceImpl implements ResourceService {
 
     @Override
     @Transactional
-    public Resource create(ResourceRequest dto) {
+    public ResourceResponse create(ResourceRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Resource findById(Long id) {
+    public ResourceResponse findById(Long id) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Resource> findAll() {
+    public List<ResourceResponse> findAll() {
         return null;
     }
 
     @Override
     @Transactional
-    public Resource update(Long id, ResourceRequest dto) {
+    public ResourceResponse update(Long id, ResourceRequest dto) {
         return null;
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-    }
-
-    @Override
-    public ResourceResponse toDTO(Resource resource) {
-        return null;
     }
 }

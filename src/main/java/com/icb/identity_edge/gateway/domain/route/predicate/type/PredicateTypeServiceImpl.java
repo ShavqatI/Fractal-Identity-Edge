@@ -6,42 +6,36 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-
 @Service
 class PredicateTypeServiceImpl implements PredicateTypeService {
 
     @Override
-    public Mono<PredicateType> create(PredicateTypeRequest dto) {
+    public Mono<PredicateTypeResponse> create(PredicateTypeRequest dto) {
         return null;
     }
 
     @Override
-    public Flux<PredicateType> findAll() {
+    public Flux<PredicateTypeResponse> findAll() {
         return null;
     }
 
     @Override
-    public Mono<PredicateType> findById(Long id) {
+    public Mono<PredicateTypeResponse> findById(Long id) {
         return null;
     }
 
     @Override
-    public Mono<PredicateType> findByName(String name) {
+    public Mono<PredicateTypeResponse> findByName(String name) {
         return null;
     }
 
     @Override
-    public Mono<PredicateType> update(Long id, PredicateTypeRequest dto) {
+    public Mono<PredicateTypeResponse> update(Long id, PredicateTypeRequest dto) {
         return null;
     }
 
     @Override
     public Mono<Void> delete(Long id) {
-        return null;
-    }
-
-    @Override
-    public Mono<PredicateTypeResponse> toDTO(PredicateType predicateType) {
         return null;
     }
 }

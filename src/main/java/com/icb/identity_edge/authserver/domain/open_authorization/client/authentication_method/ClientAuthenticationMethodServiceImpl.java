@@ -1,6 +1,5 @@
 package com.icb.identity_edge.authserver.domain.open_authorization.client.authentication_method;
 
-
 import com.icb.identity_edge.authserver.domain.open_authorization.client.authentication_method.dto.ClientAuthenticationMethodRequest;
 import com.icb.identity_edge.authserver.domain.open_authorization.client.authentication_method.dto.ClientAuthenticationMethodResponse;
 import org.springframework.stereotype.Service;
@@ -13,25 +12,25 @@ class ClientAuthenticationMethodServiceImpl implements ClientAuthenticationMetho
 
     @Override
     @Transactional
-    public ClientAuthenticationMethod create(Long clientId, ClientAuthenticationMethodRequest dto) {
+    public ClientAuthenticationMethodResponse create(Long clientId, ClientAuthenticationMethodRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ClientAuthenticationMethod> findAllByClientId(Long clientId) {
+    public List<ClientAuthenticationMethodResponse> findAllByClientId(Long clientId) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ClientAuthenticationMethod findById(Long clientId, Long id) {
+    public ClientAuthenticationMethodResponse findById(Long clientId, Long id) {
         return null;
     }
 
     @Override
     @Transactional
-    public ClientAuthenticationMethod update(Long clientId, Long id, ClientAuthenticationMethodRequest dto) {
+    public ClientAuthenticationMethodResponse update(Long clientId, Long id, ClientAuthenticationMethodRequest dto) {
         return null;
     }
 
@@ -41,12 +40,7 @@ class ClientAuthenticationMethodServiceImpl implements ClientAuthenticationMetho
     }
 
     @Override
-    public ClientAuthenticationMethodResponse toDTO(ClientAuthenticationMethod authenticationMethod) {
-        return null;
-    }
-
-    @Override
-    public ClientAuthenticationMethod toEntity(ClientAuthenticationMethodRequest dto) {
+    public ClientAuthenticationMethodResponse toEntity(ClientAuthenticationMethodRequest dto) {
         return null;
     }
 }

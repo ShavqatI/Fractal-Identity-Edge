@@ -7,14 +7,11 @@ import reactor.core.publisher.Mono;
 
 public interface FilterParamService {
 
-    Mono<FilterParam> create(Long routeFilterId, FilterParamRequest dto);
-    Flux<FilterParam> findAllByRouteFilterId(Long routeFilterId);
-    Mono<FilterParam> findById(Long routeFilterId, Long id);
-    Mono<FilterParam> update(Long routeFilterId, Long id, FilterParamRequest dto);
+    Mono<FilterParamResponse> create(Long routeFilterId, FilterParamRequest dto);
+    Flux<FilterParamResponse> findAllByRouteFilterId(Long routeFilterId);
+    Mono<FilterParamResponse> findById(Long routeFilterId, Long id);
+    Mono<FilterParamResponse> update(Long routeFilterId, Long id, FilterParamRequest dto);
 
     Mono<Void> delete(Long routeFilterId, Long id);
-
-    Mono<FilterParamResponse> toDTO(FilterParam entity);
-
 
 }

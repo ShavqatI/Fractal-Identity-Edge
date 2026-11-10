@@ -1,48 +1,47 @@
 package com.icb.identity_edge.authserver.domain.authorization.user;
 
-
 import com.icb.identity_edge.authserver.domain.authorization.user.dto.*;
-import com.icb.identity_edge.authserver.domain.authorization.user.role.UserRole;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import com.icb.identity_edge.authserver.domain.authorization.user.role.dto.UserRoleResponse;
 
 @Service
 class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public User create(UserRequest dto) {
+    public UserResponse create(UserRequest dto) {
         return null;
     }
 
     @Override
-    public User loadUserByUsername(String username) {
-        return null;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public User findById(Long id) {
+    public UserResponse loadUserByUsername(String username) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public User findByUsername(String username) {
+    public UserResponse findById(Long id) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<User> findAll() {
+    public UserResponse findByUsername(String username) {
+        return null;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserResponse> findAll() {
         return null;
     }
 
     @Override
     @Transactional
-    public User update(Long id, UserRequest dto) {
+    public UserResponse update(Long id, UserRequest dto) {
         return null;
     }
 
@@ -72,23 +71,8 @@ class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User save(User user) {
-        return null;
-    }
-
-    @Override
     @Transactional(readOnly = true)
-    public List<UserRole> findActiveRoles(Long id) {
-        return null;
-    }
-
-    @Override
-    public UserResponse toDTO(User user) {
-        return null;
-    }
-
-    @Override
-    public UserCompactResponse toCompactDTO(User user) {
+    public List<UserRoleResponse> findActiveRoles(Long id) {
         return null;
     }
 }

@@ -1,6 +1,5 @@
 package com.icb.identity_edge.authserver.domain.authorization.permission;
 
-
 import com.icb.identity_edge.authserver.domain.authorization.permission.dto.PermissionActiveResponse;
 import com.icb.identity_edge.authserver.domain.authorization.permission.dto.PermissionRequest;
 import com.icb.identity_edge.authserver.domain.authorization.permission.dto.PermissionResponse;
@@ -14,43 +13,43 @@ import java.util.List;
 class PermissionServiceImpl implements PermissionService {
 
     @Override
-    public List<Permission> getUserPermissions(Authentication authentication) {
+    public List<PermissionResponse> getUserPermissions(Authentication authentication) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Permission> getUserPermissions(String username) {
+    public List<PermissionResponse> getUserPermissions(String username) {
         return null;
     }
 
     @Override
     @Transactional
-    public Permission create(PermissionRequest dto) {
+    public PermissionResponse create(PermissionRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Permission findById(Long id) {
+    public PermissionResponse findById(Long id) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Permission> findAll() {
+    public List<PermissionResponse> findAll() {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Permission> findAllByRoleId(Long roleId) {
+    public List<PermissionResponse> findAllByRoleId(Long roleId) {
         return null;
     }
 
     @Override
     @Transactional
-    public Permission update(Long id, PermissionRequest dto) {
+    public PermissionResponse update(Long id, PermissionRequest dto) {
         return null;
     }
 
@@ -60,13 +59,8 @@ class PermissionServiceImpl implements PermissionService {
     }
 
     @Override
-    public PermissionResponse toDTO(Permission permission) {
-        return null;
-    }
-
-    @Override
     @Transactional(readOnly = true)
-    public List<Permission> getActivePermissions(Authentication authentication) {
+    public List<PermissionResponse> getActivePermissions(Authentication authentication) {
         return null;
     }
 

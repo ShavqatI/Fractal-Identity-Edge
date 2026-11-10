@@ -6,37 +6,31 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-
 @Service
 class FilterParamServiceImpl implements FilterParamService {
 
     @Override
-    public Mono<FilterParam> create(Long routeFilterId, FilterParamRequest dto) {
+    public Mono<FilterParamResponse> create(Long routeFilterId, FilterParamRequest dto) {
         return null;
     }
 
     @Override
-    public Flux<FilterParam> findAllByRouteFilterId(Long routeFilterId) {
+    public Flux<FilterParamResponse> findAllByRouteFilterId(Long routeFilterId) {
         return null;
     }
 
     @Override
-    public Mono<FilterParam> findById(Long routeFilterId, Long id) {
+    public Mono<FilterParamResponse> findById(Long routeFilterId, Long id) {
         return null;
     }
 
     @Override
-    public Mono<FilterParam> update(Long routeFilterId, Long id, FilterParamRequest dto) {
+    public Mono<FilterParamResponse> update(Long routeFilterId, Long id, FilterParamRequest dto) {
         return null;
     }
 
     @Override
     public Mono<Void> delete(Long routeFilterId, Long id) {
-        return null;
-    }
-
-    @Override
-    public Mono<FilterParamResponse> toDTO(FilterParam entity) {
         return null;
     }
 }

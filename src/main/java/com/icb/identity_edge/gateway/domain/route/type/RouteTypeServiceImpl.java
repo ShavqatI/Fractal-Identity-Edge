@@ -6,42 +6,36 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-
 @Service
 class RouteTypeServiceImpl implements RouteTypeService {
 
     @Override
-    public Mono<RouteType> create(RouteTypeRequest dto) {
+    public Mono<RouteTypeResponse> create(RouteTypeRequest dto) {
         return null;
     }
 
     @Override
-    public Flux<RouteType> findAll() {
+    public Flux<RouteTypeResponse> findAll() {
         return null;
     }
 
     @Override
-    public Mono<RouteType> findById(Long id) {
+    public Mono<RouteTypeResponse> findById(Long id) {
         return null;
     }
 
     @Override
-    public Mono<RouteType> findByName(String name) {
+    public Mono<RouteTypeResponse> findByName(String name) {
         return null;
     }
 
     @Override
-    public Mono<RouteType> update(Long id, RouteTypeRequest dto) {
+    public Mono<RouteTypeResponse> update(Long id, RouteTypeRequest dto) {
         return null;
     }
 
     @Override
     public Mono<Void> delete(Long id) {
-        return null;
-    }
-
-    @Override
-    public Mono<RouteTypeResponse> toDTO(RouteType routeType) {
         return null;
     }
 }

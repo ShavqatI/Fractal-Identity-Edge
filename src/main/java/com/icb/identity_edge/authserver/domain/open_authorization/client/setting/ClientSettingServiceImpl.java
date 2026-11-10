@@ -1,6 +1,5 @@
 package com.icb.identity_edge.authserver.domain.open_authorization.client.setting;
 
-
 import com.icb.identity_edge.authserver.domain.open_authorization.client.setting.dto.ClientSettingRequest;
 import com.icb.identity_edge.authserver.domain.open_authorization.client.setting.dto.ClientSettingResponse;
 import org.springframework.stereotype.Service;
@@ -13,30 +12,30 @@ class ClientSettingServiceImpl implements ClientSettingService {
 
     @Override
     @Transactional
-    public ClientSetting create(Long clientId, ClientSettingRequest dto) {
+    public ClientSettingResponse create(Long clientId, ClientSettingRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ClientSetting findByClientId(Long clientId) {
+    public ClientSettingResponse findByClientId(Long clientId) {
         return null;
     }
 
     @Override
-    public List<ClientSetting> findAllByClientId(Long clientId) {
+    public List<ClientSettingResponse> findAllByClientId(Long clientId) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ClientSetting findById(Long clientId, Long id) {
+    public ClientSettingResponse findById(Long clientId, Long id) {
         return null;
     }
 
     @Override
     @Transactional
-    public ClientSetting update(Long clientId, Long id, ClientSettingRequest dto) {
+    public ClientSettingResponse update(Long clientId, Long id, ClientSettingRequest dto) {
         return null;
     }
 
@@ -46,12 +45,7 @@ class ClientSettingServiceImpl implements ClientSettingService {
     }
 
     @Override
-    public ClientSettingResponse toDTO(ClientSetting entity) {
-        return null;
-    }
-
-    @Override
-    public ClientSetting toEntity(ClientSettingRequest dto) {
+    public ClientSettingResponse toEntity(ClientSettingRequest dto) {
         return null;
     }
 }

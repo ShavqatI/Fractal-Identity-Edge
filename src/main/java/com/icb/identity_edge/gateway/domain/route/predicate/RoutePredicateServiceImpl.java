@@ -7,42 +7,36 @@ import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-
 @Service
 class RoutePredicateServiceImpl implements RoutePredicateService {
 
     @Override
     @Transactional
-    public Mono<RoutePredicate> create(Long routeId, RoutePredicateRequest dto) {
+    public Mono<RoutePredicateResponse> create(Long routeId, RoutePredicateRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Flux<RoutePredicate> findAllByRouteId(Long routeId) {
+    public Flux<RoutePredicateResponse> findAllByRouteId(Long routeId) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Mono<RoutePredicate> findById(Long routeId, Long id) {
+    public Mono<RoutePredicateResponse> findById(Long routeId, Long id) {
         return null;
     }
 
     @Override
     @Transactional
-    public Mono<RoutePredicate> update(Long routeId, Long id, RoutePredicateRequest dto) {
+    public Mono<RoutePredicateResponse> update(Long routeId, Long id, RoutePredicateRequest dto) {
         return null;
     }
 
     @Override
     @Transactional
     public Mono<Void> delete(Long routeId, Long id) {
-        return null;
-    }
-
-    @Override
-    public Mono<RoutePredicateResponse> toDTO(RoutePredicate entity) {
         return null;
     }
 }

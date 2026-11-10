@@ -1,6 +1,5 @@
 package com.icb.identity_edge.authserver.domain.open_authorization.client.redirect_uri;
 
-
 import com.icb.identity_edge.authserver.domain.open_authorization.client.redirect_uri.dto.ClientRedirectUriRequest;
 import com.icb.identity_edge.authserver.domain.open_authorization.client.redirect_uri.dto.ClientRedirectUriResponse;
 import org.springframework.stereotype.Service;
@@ -13,25 +12,25 @@ class ClientRedirectUriServiceImpl implements ClientRedirectUriService {
 
     @Override
     @Transactional
-    public ClientRedirectUri create(Long clientId, ClientRedirectUriRequest dto) {
+    public ClientRedirectUriResponse create(Long clientId, ClientRedirectUriRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ClientRedirectUri findById(Long clientId, Long id) {
+    public ClientRedirectUriResponse findById(Long clientId, Long id) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ClientRedirectUri> findAllByClientId(Long clientId) {
+    public List<ClientRedirectUriResponse> findAllByClientId(Long clientId) {
         return null;
     }
 
     @Override
     @Transactional
-    public ClientRedirectUri update(Long clientId, Long id, ClientRedirectUriRequest dto) {
+    public ClientRedirectUriResponse update(Long clientId, Long id, ClientRedirectUriRequest dto) {
         return null;
     }
 
@@ -41,12 +40,7 @@ class ClientRedirectUriServiceImpl implements ClientRedirectUriService {
     }
 
     @Override
-    public ClientRedirectUriResponse toDTO(ClientRedirectUri entity) {
-        return null;
-    }
-
-    @Override
-    public ClientRedirectUri toEntity(ClientRedirectUriRequest dto) {
+    public ClientRedirectUriResponse toEntity(ClientRedirectUriRequest dto) {
         return null;
     }
 }

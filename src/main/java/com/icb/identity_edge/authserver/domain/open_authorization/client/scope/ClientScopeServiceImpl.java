@@ -1,6 +1,5 @@
 package com.icb.identity_edge.authserver.domain.open_authorization.client.scope;
 
-
 import com.icb.identity_edge.authserver.domain.open_authorization.client.scope.dto.ClientScopeRequest;
 import com.icb.identity_edge.authserver.domain.open_authorization.client.scope.dto.ClientScopeResponse;
 import org.springframework.stereotype.Service;
@@ -12,41 +11,36 @@ import java.util.List;
 class ClientScopeServiceImpl implements ClientScopeService {
 
     @Override
-    public ClientScope toEntity(ClientScopeRequest dto) {
+    public ClientScopeResponse toEntity(ClientScopeRequest dto) {
         return null;
     }
 
     @Override
     @Transactional
-    public ClientScope create(Long clientId, ClientScopeRequest dto) {
+    public ClientScopeResponse create(Long clientId, ClientScopeRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ClientScope> findAllByClientId(Long clientId) {
+    public List<ClientScopeResponse> findAllByClientId(Long clientId) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ClientScope findById(Long clientId, Long id) {
+    public ClientScopeResponse findById(Long clientId, Long id) {
         return null;
     }
 
     @Override
     @Transactional
-    public ClientScope update(Long clientId, Long id, ClientScopeRequest dto) {
+    public ClientScopeResponse update(Long clientId, Long id, ClientScopeRequest dto) {
         return null;
     }
 
     @Override
     @Transactional
     public void delete(Long clientId, Long id) {
-    }
-
-    @Override
-    public ClientScopeResponse toDTO(ClientScope entity) {
-        return null;
     }
 }

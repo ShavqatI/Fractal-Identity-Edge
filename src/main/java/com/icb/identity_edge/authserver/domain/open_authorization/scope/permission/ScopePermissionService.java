@@ -8,16 +8,15 @@ import java.util.Set;
 
 public interface ScopePermissionService {
 
-    ScopePermission create(Long scopeId, ScopePermissionRequest dto);
+    ScopePermissionResponse create(Long scopeId, ScopePermissionRequest dto);
 
-    List<ScopePermission> findAllByScopeId(Long scopeId);
-    List<ScopePermission> findByScopeIdIn(List<Long> scopes);
-    List<ScopePermission> findByScopeNameIn(Set<String> scopes);
-    ScopePermission findById(Long scopeId, Long id);
+    List<ScopePermissionResponse> findAllByScopeId(Long scopeId);
+    List<ScopePermissionResponse> findByScopeIdIn(List<Long> scopes);
+    List<ScopePermissionResponse> findByScopeNameIn(Set<String> scopes);
+    ScopePermissionResponse findById(Long scopeId, Long id);
 
-    ScopePermission update(Long scopeId, Long id, ScopePermissionRequest dto);
+    ScopePermissionResponse update(Long scopeId, Long id, ScopePermissionRequest dto);
 
     void delete(Long scopeId, Long id);
 
-    ScopePermissionResponse toDTO(ScopePermission permission);
 }

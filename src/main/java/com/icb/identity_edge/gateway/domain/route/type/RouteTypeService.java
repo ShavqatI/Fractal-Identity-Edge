@@ -7,11 +7,10 @@ import reactor.core.publisher.Mono;
 
 public interface RouteTypeService {
 
-    Mono<RouteType> create(RouteTypeRequest dto);
-    Mono<RouteType> findByName(String name);
-    Mono<RouteType> findById(Long id);
-    Flux<RouteType> findAll();
-    Mono<RouteType> update(Long id, RouteTypeRequest dto);
+    Mono<RouteTypeResponse> create(RouteTypeRequest dto);
+    Mono<RouteTypeResponse> findByName(String name);
+    Mono<RouteTypeResponse> findById(Long id);
+    Flux<RouteTypeResponse> findAll();
+    Mono<RouteTypeResponse> update(Long id, RouteTypeRequest dto);
     Mono<Void> delete(Long id);
-    Mono<RouteTypeResponse> toDTO(RouteType routeType);
 }

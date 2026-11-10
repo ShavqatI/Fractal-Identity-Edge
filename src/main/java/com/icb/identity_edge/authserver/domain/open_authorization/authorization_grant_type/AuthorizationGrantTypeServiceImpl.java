@@ -12,41 +12,36 @@ class AuthorizationGrantTypeServiceImpl implements AuthorizationGrantTypeService
 
     @Override
     @Transactional
-    public AuthorizationGrantType create(AuthorizationGrantTypeRequest dto) {
+    public AuthorizationGrantTypeResponse create(AuthorizationGrantTypeRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<AuthorizationGrantType> findAll() {
+    public List<AuthorizationGrantTypeResponse> findAll() {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public AuthorizationGrantType findById(Long id) {
+    public AuthorizationGrantTypeResponse findById(Long id) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public AuthorizationGrantType findByName(String name) {
+    public AuthorizationGrantTypeResponse findByName(String name) {
         return null;
     }
 
     @Override
     @Transactional
-    public AuthorizationGrantType update(Long id, AuthorizationGrantTypeRequest dto) {
+    public AuthorizationGrantTypeResponse update(Long id, AuthorizationGrantTypeRequest dto) {
         return null;
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-    }
-
-    @Override
-    public AuthorizationGrantTypeResponse toDTO(AuthorizationGrantType authorizationGrantType) {
-        return null;
     }
 }

@@ -12,41 +12,36 @@ class TokenFormatServiceImpl implements TokenFormatService {
 
     @Override
     @Transactional
-    public TokenFormat create(TokenFormatRequest dto) {
+    public TokenFormatResponse create(TokenFormatRequest dto) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<TokenFormat> findAll() {
+    public List<TokenFormatResponse> findAll() {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public TokenFormat findById(Long id) {
+    public TokenFormatResponse findById(Long id) {
         return null;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public TokenFormat findByName(String name) {
+    public TokenFormatResponse findByName(String name) {
         return null;
     }
 
     @Override
     @Transactional
-    public TokenFormat update(Long id, TokenFormatRequest dto) {
+    public TokenFormatResponse update(Long id, TokenFormatRequest dto) {
         return null;
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-    }
-
-    @Override
-    public TokenFormatResponse toDTO(TokenFormat tokenFormat) {
-        return null;
     }
 }
