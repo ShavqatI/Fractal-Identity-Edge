@@ -1,0 +1,86 @@
+gateway:
+  route:
+    base-url: "${api.gateway-base-url}api/v1/route"
+    create:
+      url: "${gateway.route.base-url}"
+      method: POST
+    get-all:
+      url: "${gateway.route.base-url}"
+      method: GET
+    get-by-id:
+      url: "${gateway.route.base-url}/%s"
+      method: GET
+    update:
+      url: "${gateway.route.base-url}/%s"
+      method: PUT
+    delete:
+      url: "${gateway.route.base-url}/%s"
+      method: DELETE
+    filter:
+      base-url: "${gateway.route.base-url}/%s/filter"
+      create:
+        url: "${gateway.route.filter.base-url}"
+        method: POST
+      get-all:
+        url: "${gateway.route.filter.base-url}"
+        method: GET
+      get-by-id:
+        url: "${gateway.route.filter.base-url}/%s"
+        method: GET
+      update:
+        url: "${gateway.route.filter.base-url}/%s"
+        method: PUT
+      delete:
+        url: "${gateway.route.filter.base-url}/%s"
+        method: DELETE
+      param:
+        base-url: "${gateway.route.base-url}/filter/%s/param"
+        create:
+          url: "${gateway.route.filter.param.base-url}"
+          method: POST
+        get-all:
+          url: "${gateway.route.filter.param.base-url}"
+          method: GET
+        get-by-id:
+          url: "${gateway.route.filter.param.base-url}/%s"
+          method: GET
+        update:
+          url: "${gateway.route.filter.param.base-url}/%s"
+          method: PUT
+        delete:
+          url: "${gateway.route.filter.param.base-url}/%s"
+          method: DELETE
+    predicate:
+      base-url: "${gateway.route.base-url}/%s/predicate"
+      create:
+        url: "${gateway.route.predicate.base-url}"
+        method: POST
+      get-all:
+        url: "${gateway.route.predicate.base-url}"
+        method: GET
+      get-by-id:
+        url: "${gateway.route.predicate.base-url}/%s"
+        method: GET
+      update:
+        url: "${gateway.route.predicate.base-url}/%s"
+        method: PUT
+      delete:
+        url: "${gateway.route.predicate.base-url}/%s"
+        method: DELETE
+      param:
+        base-url: "${gateway.route.base-url}/predicate/%s/param"
+        create:
+          url: "${gateway.route.predicate.param.base-url}"
+          method: POST
+        get-all:
+          url: "${gateway.route.predicate.param.base-url}"
+          method: GET
+        get-by-id:
+          url: "${gateway.route.predicate.param.base-url}/%s"
+          method: GET
+        update:
+          url: "${gateway.route.predicate.param.base-url}/%s"
+          method: PUT
+        delete:
+          url: "${gateway.route.predicate.param.base-url}/%s"
+          method: DELETE

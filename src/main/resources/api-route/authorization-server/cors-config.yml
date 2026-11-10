@@ -1,0 +1,22 @@
+authorization-server:
+  open-authorization:
+    cors-config:
+      base-url: "${api.authorization-base-url}api/v1/open-authorization/cors-config"
+      create:
+        url: "${authorization-server.open-authorization.cors-config.base-url}"
+        method: POST
+      get-all:
+        url: "${authorization-server.open-authorization.cors-config.base-url}"
+        method: GET
+      get-by-id:
+        url: "${authorization-server.open-authorization.cors-config.base-url}/%s"
+        method: GET
+      update:
+        url: "${authorization-server.open-authorization.cors-config.base-url}/%s"
+        method: PUT
+      delete:
+        url: "${authorization-server.open-authorization.cors-config.base-url}/%s"
+        method: DELETE
+      get-by-origin:
+        url: "${authorization-server.open-authorization.cors-config.base-url}/origin/%s"
+        method: GET

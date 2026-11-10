@@ -7,6 +7,28 @@ spring:
     # Default profile when none is set explicitly.
     # Override with SPRING_PROFILES_ACTIVE or --spring.profiles.active (the Dockerfile uses prod).
     default: dev
+  config:
+    # Backend base URLs and the REST route definitions of the authorization server and gateway.
+    import:
+      - classpath:api-route-config.yaml
+      - classpath:api-route/authorization-server/access-decision.yml
+      - classpath:api-route/authorization-server/authentication-method.yml
+      - classpath:api-route/authorization-server/authentication.yml
+      - classpath:api-route/authorization-server/authorization-grant-type.yml
+      - classpath:api-route/authorization-server/client.yml
+      - classpath:api-route/authorization-server/cors-config.yml
+      - classpath:api-route/authorization-server/permission.yml
+      - classpath:api-route/authorization-server/resource.yml
+      - classpath:api-route/authorization-server/role.yml
+      - classpath:api-route/authorization-server/scope.yml
+      - classpath:api-route/authorization-server/token-format.yml
+      - classpath:api-route/authorization-server/user.yml
+      - classpath:api-route/gateway/authentication-method.yml
+      - classpath:api-route/gateway/authorization-grant-type.yml
+      - classpath:api-route/gateway/client.yml
+      - classpath:api-route/gateway/cors-config.yml
+      - classpath:api-route/gateway/route.yml
+      - classpath:api-route/gateway/scope.yml
 
 server:
   port: ${PORT:7000}

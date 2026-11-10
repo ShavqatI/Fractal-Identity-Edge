@@ -1,0 +1,3 @@
+api:
+  authorization-base-url: "http://localhost:9000/"
+  gateway-base-url: "http://localhost:9002/"

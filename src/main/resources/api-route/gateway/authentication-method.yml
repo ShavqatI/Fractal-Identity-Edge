@@ -1,0 +1,22 @@
+gateway:
+  open-authorization:
+    authentication-method:
+      base-url: "${api.gateway-base-url}api/v1/open-authorization/authentication-method"
+      create:
+        url: "${gateway.open-authorization.authentication-method.base-url}"
+        method: POST
+      get-all:
+        url: "${gateway.open-authorization.authentication-method.base-url}"
+        method: GET
+      get-by-id:
+        url: "${gateway.open-authorization.authentication-method.base-url}/%s"
+        method: GET
+      update:
+        url: "${gateway.open-authorization.authentication-method.base-url}/%s"
+        method: PUT
+      delete:
+        url: "${gateway.open-authorization.authentication-method.base-url}/%s"
+        method: DELETE
+      get-by-name:
+        url: "${gateway.open-authorization.authentication-method.base-url}/name/%s"
+        method: GET

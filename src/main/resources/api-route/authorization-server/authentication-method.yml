@@ -1,0 +1,22 @@
+authorization-server:
+  open-authorization:
+    authentication-method:
+      base-url: "${api.authorization-base-url}api/v1/open-authorization/authentication-method"
+      create:
+        url: "${authorization-server.open-authorization.authentication-method.base-url}"
+        method: POST
+      get-all:
+        url: "${authorization-server.open-authorization.authentication-method.base-url}"
+        method: GET
+      get-by-id:
+        url: "${authorization-server.open-authorization.authentication-method.base-url}/%s"
+        method: GET
+      update:
+        url: "${authorization-server.open-authorization.authentication-method.base-url}/%s"
+        method: PUT
+      delete:
+        url: "${authorization-server.open-authorization.authentication-method.base-url}/%s"
+        method: DELETE
+      get-by-name:
+        url: "${authorization-server.open-authorization.authentication-method.base-url}/name/%s"
+        method: GET

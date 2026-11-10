@@ -1,0 +1,22 @@
+gateway:
+  open-authorization:
+    scope:
+      base-url: "${api.gateway-base-url}api/v1/open-authorization/scope"
+      create:
+        url: "${gateway.open-authorization.scope.base-url}"
+        method: POST
+      get-all:
+        url: "${gateway.open-authorization.scope.base-url}"
+        method: GET
+      get-by-id:
+        url: "${gateway.open-authorization.scope.base-url}/%s"
+        method: GET
+      update:
+        url: "${gateway.open-authorization.scope.base-url}/%s"
+        method: PUT
+      delete:
+        url: "${gateway.open-authorization.scope.base-url}/%s"
+        method: DELETE
+      get-by-name:
+        url: "${gateway.open-authorization.scope.base-url}/name/%s"
+        method: GET

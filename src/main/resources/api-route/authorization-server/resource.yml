@@ -1,0 +1,18 @@
+authorization-server:
+  resource:
+    base-url: "${api.authorization-base-url}api/v1/resource"
+    create:
+      url: "${authorization-server.resource.base-url}"
+      method: POST
+    get-all:
+      url: "${authorization-server.resource.base-url}"
+      method: GET
+    get-by-id:
+      url: "${authorization-server.resource.base-url}/%s"
+      method: GET
+    update:
+      url: "${authorization-server.resource.base-url}/%s"
+      method: PUT
+    delete:
+      url: "${authorization-server.resource.base-url}/%s"
+      method: DELETE

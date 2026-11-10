@@ -1,0 +1,130 @@
+authorization-server:
+  open-authorization:
+    client:
+      base-url: "${api.authorization-base-url}api/v1/open-authorization/client"
+      create:
+        url: "${authorization-server.open-authorization.client.base-url}"
+        method: POST
+      get-all:
+        url: "${authorization-server.open-authorization.client.base-url}"
+        method: GET
+      get-by-id:
+        url: "${authorization-server.open-authorization.client.base-url}/%s"
+        method: GET
+      update:
+        url: "${authorization-server.open-authorization.client.base-url}/%s"
+        method: PUT
+      delete:
+        url: "${authorization-server.open-authorization.client.base-url}/%s"
+        method: DELETE
+      get-by-client-id:
+        url: "${authorization-server.open-authorization.client.base-url}/clientId/%s"
+        method: GET
+      reset-secret:
+        url: "${authorization-server.open-authorization.client.base-url}/reset-secret/%s"
+        method: PUT
+      change-secret:
+        url: "${authorization-server.open-authorization.client.base-url}/change-secret/%s"
+        method: PUT
+      authentication-method:
+        base-url: "${authorization-server.open-authorization.client.base-url}/%s/authentication-method"
+        create:
+          url: "${authorization-server.open-authorization.client.authentication-method.base-url}"
+          method: POST
+        get-all:
+          url: "${authorization-server.open-authorization.client.authentication-method.base-url}"
+          method: GET
+        get-by-id:
+          url: "${authorization-server.open-authorization.client.authentication-method.base-url}/%s"
+          method: GET
+        update:
+          url: "${authorization-server.open-authorization.client.authentication-method.base-url}/%s"
+          method: PUT
+        delete:
+          url: "${authorization-server.open-authorization.client.authentication-method.base-url}/%s"
+          method: DELETE
+      authorization-grant-type:
+        base-url: "${authorization-server.open-authorization.client.base-url}/%s/authorization-grant-type"
+        create:
+          url: "${authorization-server.open-authorization.client.authorization-grant-type.base-url}"
+          method: POST
+        get-all:
+          url: "${authorization-server.open-authorization.client.authorization-grant-type.base-url}"
+          method: GET
+        get-by-id:
+          url: "${authorization-server.open-authorization.client.authorization-grant-type.base-url}/%s"
+          method: GET
+        update:
+          url: "${authorization-server.open-authorization.client.authorization-grant-type.base-url}/%s"
+          method: PUT
+        delete:
+          url: "${authorization-server.open-authorization.client.authorization-grant-type.base-url}/%s"
+          method: DELETE
+      redirect-uri:
+        base-url: "${authorization-server.open-authorization.client.base-url}/%s/redirect-uri"
+        create:
+          url: "${authorization-server.open-authorization.client.redirect-uri.base-url}"
+          method: POST
+        get-all:
+          url: "${authorization-server.open-authorization.client.redirect-uri.base-url}"
+          method: GET
+        get-by-id:
+          url: "${authorization-server.open-authorization.client.redirect-uri.base-url}/%s"
+          method: GET
+        update:
+          url: "${authorization-server.open-authorization.client.redirect-uri.base-url}/%s"
+          method: PUT
+        delete:
+          url: "${authorization-server.open-authorization.client.redirect-uri.base-url}/%s"
+          method: DELETE
+      scope:
+        base-url: "${authorization-server.open-authorization.client.base-url}/%s/scope"
+        create:
+          url: "${authorization-server.open-authorization.client.scope.base-url}"
+          method: POST
+        get-all:
+          url: "${authorization-server.open-authorization.client.scope.base-url}"
+          method: GET
+        get-by-id:
+          url: "${authorization-server.open-authorization.client.scope.base-url}/%s"
+          method: GET
+        update:
+          url: "${authorization-server.open-authorization.client.scope.base-url}/%s"
+          method: PUT
+        delete:
+          url: "${authorization-server.open-authorization.client.scope.base-url}/%s"
+          method: DELETE
+      setting:
+        base-url: "${authorization-server.open-authorization.client.base-url}/%s/setting"
+        create:
+          url: "${authorization-server.open-authorization.client.setting.base-url}"
+          method: POST
+        get-all:
+          url: "${authorization-server.open-authorization.client.setting.base-url}"
+          method: GET
+        get-by-id:
+          url: "${authorization-server.open-authorization.client.setting.base-url}/%s"
+          method: GET
+        update:
+          url: "${authorization-server.open-authorization.client.setting.base-url}/%s"
+          method: PUT
+        delete:
+          url: "${authorization-server.open-authorization.client.setting.base-url}/%s"
+          method: DELETE
+      token-setting:
+        base-url: "${authorization-server.open-authorization.client.base-url}/%s/token-setting"
+        create:
+          url: "${authorization-server.open-authorization.client.token-setting.base-url}"
+          method: POST
+        get-all:
+          url: "${authorization-server.open-authorization.client.token-setting.base-url}"
+          method: GET
+        get-by-id:
+          url: "${authorization-server.open-authorization.client.token-setting.base-url}/%s"
+          method: GET
+        update:
+          url: "${authorization-server.open-authorization.client.token-setting.base-url}/%s"
+          method: PUT
+        delete:
+          url: "${authorization-server.open-authorization.client.token-setting.base-url}/%s"
+          method: DELETE

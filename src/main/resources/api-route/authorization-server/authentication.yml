@@ -1,0 +1,6 @@
+authorization-server:
+  authentication:
+    base-url: "${api.authorization-base-url}"
+    authenticate:
+      url: "${authorization-server.authentication.base-url}authenticate"
+      method: POST

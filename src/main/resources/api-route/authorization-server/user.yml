@@ -1,0 +1,53 @@
+authorization-server:
+  authorization:
+    user:
+      base-url: "${api.authorization-base-url}api/v1/authorization/user"
+      create:
+        url: "${authorization-server.authorization.user.base-url}"
+        method: POST
+      get-all:
+        url: "${authorization-server.authorization.user.base-url}"
+        method: GET
+      get-by-id:
+        url: "${authorization-server.authorization.user.base-url}/%s"
+        method: GET
+      update:
+        url: "${authorization-server.authorization.user.base-url}/%s"
+        method: PUT
+      delete:
+        url: "${authorization-server.authorization.user.base-url}/%s"
+        method: DELETE
+      reset-password:
+        url: "${authorization-server.authorization.user.base-url}/reset-password/%s"
+        method: PUT
+      change-password:
+        url: "${authorization-server.authorization.user.base-url}/change-password/%s"
+        method: PUT
+      lock:
+        url: "${authorization-server.authorization.user.base-url}/lock/%s"
+        method: PUT
+      unlock:
+        url: "${authorization-server.authorization.user.base-url}/unlock/%s"
+        method: PUT
+      compact:
+        base-url: "${authorization-server.authorization.user.base-url}/compact"
+        get-all:
+          url: "${authorization-server.authorization.user.compact.base-url}"
+          method: GET
+      role:
+        base-url: "${authorization-server.authorization.user.base-url}/%s/role"
+        create:
+          url: "${authorization-server.authorization.user.role.base-url}"
+          method: POST
+        get-all:
+          url: "${authorization-server.authorization.user.role.base-url}"
+          method: GET
+        get-by-id:
+          url: "${authorization-server.authorization.user.role.base-url}/%s"
+          method: GET
+        update:
+          url: "${authorization-server.authorization.user.role.base-url}/%s"
+          method: PUT
+        delete:
+          url: "${authorization-server.authorization.user.role.base-url}/%s"
+          method: DELETE

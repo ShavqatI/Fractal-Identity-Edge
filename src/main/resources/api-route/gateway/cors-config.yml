@@ -1,0 +1,21 @@
+gateway:
+  cors-config:
+    base-url: "${api.gateway-base-url}api/v1/cors-config"
+    create:
+      url: "${gateway.cors-config.base-url}"
+      method: POST
+    get-all:
+      url: "${gateway.cors-config.base-url}"
+      method: GET
+    get-by-id:
+      url: "${gateway.cors-config.base-url}/%s"
+      method: GET
+    update:
+      url: "${gateway.cors-config.base-url}/%s"
+      method: PUT
+    delete:
+      url: "${gateway.cors-config.base-url}/%s"
+      method: DELETE
+    get-by-origin:
+      url: "${gateway.cors-config.base-url}/origin/%s"
+      method: GET

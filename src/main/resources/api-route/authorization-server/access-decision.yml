@@ -1,0 +1,6 @@
+authorization-server:
+  access-decision:
+    base-url: "${api.authorization-base-url}api/v1/access-decision"
+    decision:
+      url: "${authorization-server.access-decision.base-url}/decision"
+      method: POST
