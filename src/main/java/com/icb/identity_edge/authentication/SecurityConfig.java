@@ -1,0 +1,24 @@
+package com.icb.identity_edge.authentication;
+
+import com.icb.identity_edge.authentication.ui.LoginView;
+import com.vaadin.flow.spring.security.VaadinSecurityConfigurer;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * Every view requires a logged-in user (views are annotated with {@code @PermitAll}); {@link LoginView} at
+ * {@code /login} is the only public page. The login form is checked by {@link SsoAuthenticationProvider}.
+ */
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.with(VaadinSecurityConfigurer.vaadin(), configurer -> configurer.loginView(LoginView.class));
+        return http.build();
+    }
+}

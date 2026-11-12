@@ -22,7 +22,9 @@ import java.time.format.FormatStyle;
 import java.util.Optional;
 
 import static com.vaadin.flow.spring.data.VaadinSpringDataHelpers.toSpringPageRequest;
+import jakarta.annotation.security.PermitAll;
 
+@PermitAll
 @Route(value = "")
 @PageTitle("Task List")
 @Menu(order = 10, icon = "icons/clipboard-check.svg", title = "Task List")

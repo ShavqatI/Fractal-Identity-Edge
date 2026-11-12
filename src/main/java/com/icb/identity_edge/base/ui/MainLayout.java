@@ -5,6 +5,9 @@ import com.vaadin.flow.component.Unit;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.avatar.AvatarVariant;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.SvgIcon;
@@ -14,17 +17,37 @@ import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.router.Layout;
 import com.vaadin.flow.server.menu.MenuConfiguration;
 import com.vaadin.flow.server.menu.MenuEntry;
+import com.vaadin.flow.spring.security.AuthenticationContext;
+import jakarta.annotation.security.PermitAll;
 
 import java.util.LinkedHashMap;
 import java.util.Optional;
 import java.util.Set;
 
 @Layout
+@PermitAll
 public final class MainLayout extends AppLayout {
 
-    MainLayout() {
+    private final AuthenticationContext authenticationContext;
+
+    MainLayout(AuthenticationContext authenticationContext) {
+        this.authenticationContext = authenticationContext;
         setPrimarySection(Section.DRAWER);
-        addToDrawer(createApplicationHeader(), createApplicationDrawer(), createApplicationFooter());
+        addToDrawer(createApplicationHeader(), createApplicationDrawer(), createUserMenu(), createApplicationFooter());
+    }
+
+    /** Logged-in user's name and a logout button (logout also ends the identity-edge session). */
+    private Component createUserMenu() {
+        var username = new Span(authenticationContext.getPrincipalName().orElse(""));
+        var logout = new Button("Logout", new Icon(VaadinIcon.SIGN_OUT), event -> authenticationContext.logout());
+        logout.addThemeVariants(ButtonVariant.TERTIARY);
+
+        var userMenu = new HorizontalLayout(username, logout);
+        userMenu.setAlignItems(FlexComponent.Alignment.CENTER);
+        userMenu.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+        userMenu.setWidthFull();
+        userMenu.setPadding(true);
+        return userMenu;
     }
 
     private Component createApplicationHeader() {

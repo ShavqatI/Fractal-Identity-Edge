@@ -18,11 +18,13 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import jakarta.annotation.security.PermitAll;
 
 /**
  * Users page: lists users in a {@link UserGrid} and edits them with a {@link UserForm} in a dialog.
  * The route is nested under "authorization-server", so the menu shows it as a submenu item.
  */
+@PermitAll
 @Route("authorization-server/users")
 @PageTitle("Users")
 @Menu(order = 1, icon = "vaadin:users", title = "Users")

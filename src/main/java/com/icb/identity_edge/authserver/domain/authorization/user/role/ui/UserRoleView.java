@@ -21,12 +21,14 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import jakarta.annotation.security.PermitAll;
 
 /**
  * Roles of one user, at {@code authorization-server/users/roles/{userId}}. The user id arrives through
  * {@link HasUrlParameter}. It is not in the side menu because it needs a user; it is opened from the
  * Users page.
  */
+@PermitAll
 @Route("authorization-server/users/roles")
 public class UserRoleView extends VerticalLayout implements HasUrlParameter<Long>, HasDynamicTitle {
 
