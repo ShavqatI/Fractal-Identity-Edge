@@ -1,5 +1,7 @@
 package com.icb.identity_edge.authserver.domain.authorization.role.dto;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.LocalDateTime;
 
 public record RoleResponse(
@@ -7,7 +9,7 @@ public record RoleResponse(
         String code,
         String name,
         LocalDateTime createdDate,
-        LocalDateTime updatedDate
+        @Nullable LocalDateTime updatedDate
 
 ) {
 }
