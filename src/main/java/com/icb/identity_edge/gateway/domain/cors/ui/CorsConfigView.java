@@ -154,7 +154,8 @@ class CorsConfigView extends VerticalLayout {
                     showSuccess("Origin " + request.origin() + " saved");
                 }, () -> { })));
         save.addThemeVariants(ButtonVariant.PRIMARY);
-        var cancel = new Button("Cancel", event -> dialog.close());
+        var cancel = new Button("Cancel");
+        CrudUi.formDialogKeys(dialog, save, cancel);
         dialog.getFooter().add(cancel, save);
         dialog.open();
     }

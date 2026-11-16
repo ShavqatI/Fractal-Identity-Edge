@@ -153,7 +153,8 @@ class RouteView extends VerticalLayout {
             showSuccess("Route " + request.uri() + " saved");
         }, () -> { })));
         save.addThemeVariants(ButtonVariant.PRIMARY);
-        var cancel = new Button("Cancel", event -> dialog.close());
+        var cancel = new Button("Cancel");
+        CrudUi.formDialogKeys(dialog, save, cancel);
         dialog.getFooter().add(cancel, save);
         dialog.open();
     }

@@ -10,6 +10,9 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.contextmenu.MenuItem;
+import com.vaadin.flow.component.menubar.MenuBar;
+import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -51,10 +54,13 @@ class ClientView extends VerticalLayout {
     private final Button addButton = new Button("Add", VaadinIcon.PLUS.create(), event -> openForm(null));
     private final Button editButton = new Button("Edit", VaadinIcon.EDIT.create(), event -> editSelected());
     private final Button deleteButton = new Button("Delete", VaadinIcon.TRASH.create(), event -> deleteSelected());
-    private final Button resetSecretButton =
-            new Button("Reset secret", VaadinIcon.KEY.create(), event -> resetSecretOfSelected());
-    private final Button changeSecretButton =
-            new Button("Change secret", VaadinIcon.PASSWORD.create(), event -> changeSecretOfSelected());
+    /** "More" menu on the row-action segment: the secret actions on the selected client. */
+    private final MenuBar moreMenu = new MenuBar();
+    private final MenuItem moreItem = moreMenu.addItem(CrudUi.menuLabel(VaadinIcon.ELLIPSIS_DOTS_H, "More"));
+    private final MenuItem resetSecretItem = moreItem.getSubMenu()
+            .addItem(CrudUi.menuLabel(VaadinIcon.KEY, "Reset secret"), event -> resetSecretOfSelected());
+    private final MenuItem changeSecretItem = moreItem.getSubMenu()
+            .addItem(CrudUi.menuLabel(VaadinIcon.PASSWORD, "Change secret"), event -> changeSecretOfSelected());
     private final Button refreshButton = CrudUi.refreshButton(event -> refresh());
 
     ClientView(ClientService clientService) {
@@ -62,6 +68,9 @@ class ClientView extends VerticalLayout {
 
         addButton.addThemeVariants(ButtonVariant.PRIMARY);
         deleteButton.addThemeVariants(ButtonVariant.ERROR);
+        moreMenu.addThemeVariants(MenuBarVariant.TERTIARY);
+        moreMenu.addClassName(CrudUi.ROW_ACTION);
+        moreMenu.setTooltipText(moreItem, "Secret actions");
 
         grid.setSelectionMode(Grid.SelectionMode.SINGLE);
         grid.addSelectionListener(event -> updateActionBar());
@@ -89,8 +98,8 @@ class ClientView extends VerticalLayout {
         search.setAutocomplete(Autocomplete.OFF);
 
         var spacer = new HorizontalLayout();
-        var actionBar = new HorizontalLayout(addButton, editButton, deleteButton, resetSecretButton,
-                changeSecretButton, spacer, search, refreshButton);
+        var actionBar = new HorizontalLayout(addButton, editButton, deleteButton, moreMenu, spacer, search,
+                refreshButton);
         actionBar.setWidthFull();
         actionBar.setFlexGrow(1, spacer);
         actionBar.setDefaultVerticalComponentAlignment(Alignment.CENTER);
@@ -100,8 +109,8 @@ class ClientView extends VerticalLayout {
 
     private void updateActionBar() {
         boolean selected = selectedClient().isPresent();
-        List.of(editButton, deleteButton, resetSecretButton, changeSecretButton)
-                .forEach(button -> button.setEnabled(selected));
+        List.of(editButton, deleteButton).forEach(button -> button.setEnabled(selected));
+        List.of(moreItem, resetSecretItem, changeSecretItem).forEach(item -> item.setEnabled(selected));
     }
 
     private Optional<ClientResponse> selectedClient() {
@@ -160,7 +169,9 @@ class ClientView extends VerticalLayout {
                 }, () -> { });
             });
             save.addThemeVariants(ButtonVariant.PRIMARY);
-            dialog.getFooter().add(new Button("Cancel", event -> dialog.close()), save);
+            var cancel = new Button("Cancel");
+            CrudUi.formDialogKeys(dialog, save, cancel);
+            dialog.getFooter().add(cancel, save);
             dialog.open();
         });
     }
@@ -188,7 +199,9 @@ class ClientView extends VerticalLayout {
                 }, () -> { });
             });
             save.addThemeVariants(ButtonVariant.PRIMARY);
-            dialog.getFooter().add(new Button("Cancel", event -> dialog.close()), save);
+            var cancel = new Button("Cancel");
+            CrudUi.formDialogKeys(dialog, save, cancel);
+            dialog.getFooter().add(cancel, save);
             dialog.open();
         });
     }
@@ -231,7 +244,8 @@ class ClientView extends VerticalLayout {
             showSuccess("Client " + request.name() + " saved");
         }, () -> { })));
         save.addThemeVariants(ButtonVariant.PRIMARY);
-        var cancel = new Button("Cancel", event -> dialog.close());
+        var cancel = new Button("Cancel");
+        CrudUi.formDialogKeys(dialog, save, cancel);
         dialog.getFooter().add(cancel, save);
         dialog.open();
     }

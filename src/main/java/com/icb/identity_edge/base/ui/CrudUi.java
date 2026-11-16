@@ -7,6 +7,7 @@ import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.KeyModifier;
+import com.vaadin.flow.component.Shortcuts;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -35,6 +36,7 @@ import com.vaadin.flow.function.SerializableRunnable;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -246,6 +248,19 @@ public final class CrudUi {
         };
         grid.addSelectionListener(event -> update.run());
         update.run();
+
+        // Keyboard, while the grid has focus: Enter edits the selected row, Delete deletes it (through the toolbar's
+        // Edit and Delete buttons, so they apply only when those are enabled).
+        rowActions.stream().filter(Button.class::isInstance).map(Button.class::cast).forEach(button -> {
+            Key key = "Edit".equals(button.getText()) ? Key.ENTER : "Delete".equals(button.getText()) ? Key.DELETE : null;
+            if (key != null) {
+                Shortcuts.addShortcutListener(grid, () -> {
+                    if (button.isEnabled() && !grid.getSelectedItems().isEmpty()) {
+                        button.click();
+                    }
+                }, key).listenOn(grid);
+            }
+        });
     }
 
     /**
@@ -580,5 +595,48 @@ public final class CrudUi {
     public static void saveShortcut(Button save) {
         save.addClickShortcut(Key.ENTER, KeyModifier.CONTROL);
         save.setTooltipText("Save (Ctrl+Enter)");
+    }
+    /**
+     * Remembers the values of all fields inside {@code root} (e.g. a form dialog) now, and returns a check whether
+     * any of them has changed since: for {@link #guardUnsavedChanges}. Call it once the form is filled.
+     */
+    public static BooleanSupplier changeTracker(Component root) {
+        var fields = new ArrayList<HasValue<?, ?>>();
+        collectFields(root, fields);
+        var initial = fields.stream().map(field -> (Object) field.getValue()).toList();
+        return () -> {
+            for (int i = 0; i < fields.size(); i++) {
+                if (!Objects.equals(fields.get(i).getValue(), initial.get(i))) {
+                    return true;
+                }
+            }
+            return false;
+        };
+    }
+
+    private static void collectFields(Component component, List<HasValue<?, ?>> fields) {
+        if (component instanceof HasValue<?, ?> field) {
+            fields.add(field);
+            return;
+        }
+        component.getChildren().forEach(child -> collectFields(child, fields));
+    }
+
+    /**
+     * Gives a form dialog its common closing behaviour: Ctrl+Enter clicks {@code save}, and closing it (Cancel,
+     * Escape, click outside) asks before discarding what was entered. Call it once the form is filled.
+     */
+    public static void formDialogKeys(Dialog dialog, Button save, Button cancel) {
+        guardUnsavedChanges(dialog, changeTracker(dialog), cancel);
+        saveShortcut(save);
+    }
+
+    /** A menu item's content: an icon and a text (e.g. in a page's More menu). */
+    public static Component menuLabel(VaadinIcon icon, String text) {
+        var label = new HorizontalLayout(icon.create(), new Span(text));
+        label.setAlignItems(FlexComponent.Alignment.CENTER);
+        label.setSpacing(false);
+        label.addClassName("crud-menu-label");
+        return label;
     }
 }
