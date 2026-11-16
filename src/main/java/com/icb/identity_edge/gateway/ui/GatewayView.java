@@ -171,7 +171,39 @@ class GatewayView extends VerticalLayout implements BeforeEnterObserver {
                 targetsPanel(routes), trafficPanel(traffic, lastDay));
         panels.addClassName("dash-panels");
 
-        add(routing, oauth, edge, panels);
+        add(routing, oauth, edge, chartsOf(routes, clients), panels);
+    }
+
+    /**
+     * Charts of the root aggregates only (routes with their filters and predicates, clients); the type lists appear
+     * only as categories of a route chart.
+     */
+    private static Component chartsOf(Loaded<RouteResponse> routes, Loaded<ClientResponse> clients) {
+        Map<String, Long> filterTypeUse = routes.items().stream()
+                .flatMap(route -> route.filters() == null ? java.util.stream.Stream.empty() : route.filters().stream())
+                .filter(filter -> filter.filterType() != null)
+                .collect(Collectors.groupingBy(filter -> filter.filterType().name(), Collectors.counting()));
+        Map<String, Long> predicateTypeUse = routes.items().stream()
+                .flatMap(route -> route.predicates() == null ? java.util.stream.Stream.empty()
+                        : route.predicates().stream())
+                .filter(predicate -> predicate.predicateType() != null)
+                .collect(Collectors.groupingBy(predicate -> predicate.predicateType().name(), Collectors.counting()));
+        String routesProblem = "Routes could not be loaded: " + routes.problem() + ".";
+        return DashboardUi.chartSection("Routes and clients",
+                DashboardUi.columnChart("Routes added per month", "New routes, last 12 months", "Routes",
+                        BASE + "routes",
+                        DashboardUi.perMonth(routes.items().stream().map(RouteResponse::createdDate).toList(), 12,
+                                "routes"),
+                        routes.ok() ? "No routes yet." : routesProblem),
+                DashboardUi.categoryBars("Filter types in use", "Routes", BASE + "routes", filterTypeUse, 7,
+                        routes.ok() ? "No route has a filter yet." : routesProblem),
+                DashboardUi.categoryBars("Predicate types in use", "Routes", BASE + "routes", predicateTypeUse, 7,
+                        routes.ok() ? "No route has a predicate yet." : routesProblem),
+                DashboardUi.columnChart("Clients added per month", "New clients, last 12 months", "Clients",
+                        BASE + "clients",
+                        DashboardUi.perMonth(clients.items().stream().map(ClientResponse::createdDate).toList(), 12,
+                                "clients"),
+                        clients.ok() ? "No clients yet." : "Clients could not be loaded: " + clients.problem() + "."));
     }
 
     /** How much of the routing and client setup is complete: a meter per check. */

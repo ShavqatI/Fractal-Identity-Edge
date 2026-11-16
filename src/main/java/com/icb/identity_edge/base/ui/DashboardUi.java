@@ -23,8 +23,10 @@ import reactor.core.publisher.Flux;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+import java.time.format.TextStyle;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -244,6 +246,17 @@ public final class DashboardUi {
         return section;
     }
 
+    /** A titled group of charts, laid out wider than tiles (two or three per row). */
+    public static Component chartSection(String title, Component... charts) {
+        var heading = new Span(title);
+        heading.addClassName("dash-section-title");
+        var grid = new Div(charts);
+        grid.addClassName("dash-charts");
+        var section = new Div(heading, grid);
+        section.addClassName("dash-section");
+        return section;
+    }
+
     /** 1,284 below ten thousand; 12.9K and 4.2M above. */
     public static String compact(long value) {
         if (value < 10_000) {
@@ -356,6 +369,159 @@ public final class DashboardUi {
             return age.toDays() + (age.toDays() == 1 ? " day ago" : " days ago");
         }
         return DATE.format(time);
+    }
+
+    /** One column of a column chart: its axis label, its value and the hover text. */
+    public record Point(String label, long value, String tooltip) {
+    }
+
+    /**
+     * A one-series column chart in a panel: columns at most 24 px wide, square at the baseline with a 4 px rounded
+     * cap, in the accent colour; hairline gridlines at clean values with their ticks; the highest and the last
+     * column labelled on the cap, every column's value on hover. {@code href} opens the list behind it (its table
+     * view). An empty list shows {@code emptyText} instead.
+     */
+    public static Component columnChart(String title, String caption, String linkText, String href,
+                                        List<Point> points, String emptyText) {
+        if (points.isEmpty() || points.stream().allMatch(point -> point.value() == 0)) {
+            return panel(title, linkText, href, note(emptyText));
+        }
+        long max = points.stream().mapToLong(Point::value).max().orElse(0);
+        long top = niceTop(max);
+        int peak = 0;
+        for (int i = 1; i < points.size(); i++) {
+            if (points.get(i).value() > points.get(peak).value()) {
+                peak = i;
+            }
+        }
+
+        var gridlines = new Div();
+        gridlines.addClassName("dash-chart-grid");
+        for (long tick : List.of(top, top / 2, 0L)) {
+            var line = new Div();
+            line.addClassName("dash-chart-gridline");
+            line.getStyle().set("bottom", (top == 0 ? 0 : tick * 100 / top) + "%");
+            var tickLabel = new Span(compact(tick));
+            tickLabel.addClassName("dash-chart-tick");
+            line.add(tickLabel);
+            gridlines.add(line);
+        }
+
+        var columns = new Div();
+        columns.addClassName("dash-chart-columns");
+        var labels = new Div();
+        labels.addClassName("dash-chart-labels");
+        for (int i = 0; i < points.size(); i++) {
+            Point point = points.get(i);
+            var column = new Div();
+            column.addClassName("dash-chart-column");
+            column.getElement().setAttribute("title", point.tooltip());
+            column.getElement().setAttribute("aria-label", point.tooltip());
+            if (point.value() > 0) {
+                var bar = new Div();
+                bar.addClassName("dash-chart-bar");
+                bar.getStyle().set("height", (point.value() * 100.0 / top) + "%");
+                if (i == peak || i == points.size() - 1) {
+                    var value = new Span(compact(point.value()));
+                    value.addClassName("dash-chart-value");
+                    bar.add(value);
+                }
+                column.add(bar);
+            }
+            columns.add(column);
+            // Long series (months): label every third column, ending on the latest; every value is on hover.
+            boolean labelled = points.size() <= 8 || (points.size() - 1 - i) % 3 == 0;
+            var label = new Span(labelled ? point.label() : "");
+            label.addClassName("dash-chart-label");
+            labels.add(label);
+        }
+
+        var plot = new Div(gridlines, columns);
+        plot.addClassName("dash-chart-plot");
+        var captionText = new Span(caption);
+        captionText.addClassName("dash-chart-caption");
+        var chart = new Div(captionText, plot, labels);
+        chart.addClassName("dash-chart");
+        chart.getElement().setAttribute("role", "img");
+        chart.getElement().setAttribute("aria-label", title + ": " + points.stream()
+                .map(point -> point.label() + " " + point.value()).collect(Collectors.joining(", ")));
+        return panel(title, linkText, href, chart);
+    }
+
+    /** A clean top for a value axis: 4, 5, 10, 20, 25, 50, 100... at or above {@code max} (at least 4). */
+    private static long niceTop(long max) {
+        if (max <= 4) {
+            return 4;
+        }
+        long magnitude = (long) Math.pow(10, Math.floor(Math.log10(max)));
+        for (long step : new long[] {1, 2, 5, 10}) {
+            long candidate = step * magnitude;
+            if (candidate >= max && candidate % 2 == 0) {
+                return candidate;
+            }
+        }
+        return 10 * magnitude;
+    }
+
+    /**
+     * The last {@code months} months up to this one, with how many of {@code dates} fall in each: the points of an
+     * "added per month" chart. {@code noun} names the items in the hover text ("users").
+     */
+    public static List<Point> perMonth(Collection<@Nullable LocalDateTime> dates, int months, String noun) {
+        YearMonth now = YearMonth.now();
+        var counts = new java.util.TreeMap<YearMonth, Long>();
+        for (int i = months - 1; i >= 0; i--) {
+            counts.put(now.minusMonths(i), 0L);
+        }
+        for (LocalDateTime date : dates) {
+            if (date != null) {
+                counts.computeIfPresent(YearMonth.from(date), (month, count) -> count + 1);
+            }
+        }
+        var points = new java.util.ArrayList<Point>();
+        counts.forEach((month, count) -> points.add(new Point(
+                month.getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+                        + (month.getMonthValue() == 1 || points.isEmpty() ? " " + (month.getYear() % 100) : ""),
+                count,
+                month.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + " " + month.getYear() + ": "
+                        + count + " " + noun + " added")));
+        return points;
+    }
+
+    /**
+     * A distribution: how many items have 0, 1, 2... children, the last bucket "N+" collecting the rest. {@code
+     * noun} names the items and {@code childNoun} the children in the hover text ("users", "roles").
+     */
+    public static List<Point> distribution(Collection<Integer> sizes, int lastBucket, String noun,
+                                           String childNoun) {
+        long[] counts = new long[lastBucket + 1];
+        for (int size : sizes) {
+            counts[Math.min(size, lastBucket)]++;
+        }
+        var points = new java.util.ArrayList<Point>();
+        for (int i = 0; i <= lastBucket; i++) {
+            String label = i == lastBucket ? i + "+" : String.valueOf(i);
+            points.add(new Point(label, counts[i], counts[i] + " " + noun + " with " + label + " " + childNoun));
+        }
+        return points;
+    }
+
+    /**
+     * A panel of horizontal bars for categories: each name with how many items use it, most used first, at most
+     * {@code limit} rows.
+     */
+    public static Component categoryBars(String title, String linkText, String href,
+                                         java.util.Map<String, Long> counts, int limit, String emptyText) {
+        if (counts.isEmpty()) {
+            return panel(title, linkText, href, note(emptyText));
+        }
+        int max = counts.values().stream().mapToInt(Long::intValue).max().orElse(0);
+        var rows = counts.entrySet().stream()
+                .sorted(java.util.Map.Entry.<String, Long>comparingByValue().reversed())
+                .limit(limit)
+                .map(entry -> bar(entry.getKey(), entry.getValue().intValue(), max, href))
+                .toArray(Component[]::new);
+        return panel(title, linkText, href, rows);
     }
 
     /** A link to an app page that the router handles without reloading the page. */

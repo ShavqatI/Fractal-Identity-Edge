@@ -183,7 +183,39 @@ class AuthorizationServerView extends VerticalLayout implements BeforeEnterObser
                 recentPanel(users, clients, roles, resources));
         panels.addClassName("dash-panels");
 
-        add(accessControl, oauth, browser, panels);
+        add(accessControl, oauth, browser, chartsOf(users, clients), panels);
+    }
+
+    /**
+     * Charts of the root aggregates only (users with their roles, clients with their OAuth settings); the lookup
+     * lists (scopes, grant types...) appear only as categories of a client chart.
+     */
+    private static Component chartsOf(Loaded<UserResponse> users, Loaded<ClientResponse> clients) {
+        Map<String, Long> grantTypeUse = clients.items().stream()
+                .flatMap(client -> client.authorizationGrantTypes() == null ? java.util.stream.Stream.empty()
+                        : client.authorizationGrantTypes().stream())
+                .filter(item -> item.authorizationGrantType() != null)
+                .collect(Collectors.groupingBy(item -> item.authorizationGrantType().name(), Collectors.counting()));
+        return DashboardUi.chartSection("Users and clients",
+                DashboardUi.columnChart("Users added per month", "New users, last 12 months", "Users",
+                        BASE + "users",
+                        DashboardUi.perMonth(users.items().stream().map(UserResponse::createdDate).toList(), 12,
+                                "users"),
+                        users.ok() ? "No users yet." : "Users could not be loaded: " + users.problem() + "."),
+                DashboardUi.columnChart("Roles per user", "How many users hold 0, 1, 2… roles", "Users",
+                        BASE + "users",
+                        DashboardUi.distribution(users.items().stream()
+                                .map(user -> user.roles() == null ? 0 : user.roles().size()).toList(), 4,
+                                "users", "roles"),
+                        users.ok() ? "No users yet." : "Users could not be loaded: " + users.problem() + "."),
+                DashboardUi.columnChart("Clients added per month", "New clients, last 12 months", "Clients",
+                        BASE + "clients",
+                        DashboardUi.perMonth(clients.items().stream().map(ClientResponse::createdDate).toList(), 12,
+                                "clients"),
+                        clients.ok() ? "No clients yet." : "Clients could not be loaded: " + clients.problem() + "."),
+                DashboardUi.categoryBars("Grant types used by clients", "Clients", BASE + "clients", grantTypeUse, 7,
+                        clients.ok() ? "No client has a grant type yet."
+                                : "Clients could not be loaded: " + clients.problem() + "."));
     }
 
     /** How much of each list is set up: a meter per check, linking to where it is completed. */
