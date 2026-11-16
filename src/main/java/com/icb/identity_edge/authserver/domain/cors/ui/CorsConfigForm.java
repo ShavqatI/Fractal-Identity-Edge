@@ -27,7 +27,9 @@ class CorsConfigForm extends FormLayout {
         origin.setHelperText("Scheme, host and port, e.g. https://app.example.com");
         origin.setPlaceholder("https://app.example.com");
         origin.setPrefixComponent(VaadinIcon.GLOBE.create());
-        add(origin, active);
+        add(origin);
+        active.setHelperText("Only active origins pass the browser's CORS check");
+        CrudUi.addOptions(this, "Status", active);
         setColspan(origin, 2);
 
         preview = CrudUi.addPreview(this);

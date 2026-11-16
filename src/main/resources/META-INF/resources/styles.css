@@ -476,22 +476,67 @@ vaadin-app-layout::part(drawer) {
     font-size: var(--aura-font-size-s);
 }
 
-/* Live preview of the record at the top of the form. */
-.crud-form-preview {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 0.75rem 1rem;
-    border-radius: var(--vaadin-radius-m, 8px);
-    border: 1px dashed var(--vaadin-border-color-secondary);
-    background: var(--vaadin-background-container);
+/* Form dialog: rounded surface, a divider under the header, a tinted footer, a short slide-in when it opens. */
+vaadin-dialog.crud-dialog {
+    --vaadin-dialog-border-radius: 14px;
+    --vaadin-overlay-animation-duration: 0.18s;
+    --vaadin-overlay-opacity-closed: 0;
+    --vaadin-overlay-translate-closed: 0 0.75rem;
 }
 
+vaadin-dialog.crud-dialog::part(header) {
+    padding-bottom: var(--vaadin-padding-m, 0.75rem);
+    border-bottom: 1px solid var(--vaadin-border-color-secondary);
+}
+
+vaadin-dialog.crud-dialog::part(content) {
+    padding-top: var(--vaadin-padding-l, 1.25rem);
+}
+
+vaadin-dialog.crud-dialog::part(footer) {
+    border-top: 1px solid var(--vaadin-border-color-secondary);
+    background: color-mix(in srgb, var(--vaadin-background-container) 50%, transparent);
+}
+
+/* "* Required" at the start of the footer; the buttons stay on the right. */
+.crud-required-note {
+    margin-inline-end: auto;
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-xs);
+}
+
+/* Field labels a bit stronger, helper texts a bit quieter. */
+vaadin-dialog.crud-dialog vaadin-form-layout {
+    --vaadin-form-layout-row-spacing: 0.25rem;
+}
+
+vaadin-dialog.crud-dialog :is(vaadin-text-field, vaadin-password-field, vaadin-text-area, vaadin-combo-box,
+        vaadin-integer-field, vaadin-big-decimal-field)::part(label) {
+    font-weight: var(--aura-font-weight-medium);
+}
+
+vaadin-dialog.crud-dialog :is(vaadin-text-field, vaadin-password-field, vaadin-text-area, vaadin-combo-box,
+        vaadin-integer-field, vaadin-big-decimal-field) > vaadin-icon[slot="prefix"] {
+    color: var(--vaadin-text-color-secondary);
+}
+
+/* Live preview of the record at the top of the form: an accent-tinted strip with a small "Preview" tag. */
 .crud-form-preview {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
     min-width: 0;
+    min-height: 3.25rem;
+    box-sizing: border-box;
+    margin-bottom: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--vaadin-radius-l, 12px);
+    border: 1px solid color-mix(in srgb, var(--aura-accent-color) 22%, transparent);
+    background: linear-gradient(135deg,
+            color-mix(in srgb, var(--aura-accent-color) 9%, transparent),
+            color-mix(in srgb, var(--aura-accent-color) 2%, transparent));
 }
 
 .crud-form-preview > .crud-url-text {
@@ -505,10 +550,52 @@ vaadin-app-layout::part(drawer) {
 }
 
 .crud-form-preview-label {
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--aura-accent-color) 14%, transparent);
+    color: var(--aura-accent-text-color);
+    font-size: 0.65rem;
+    font-weight: var(--aura-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* Checkboxes of a form on a titled panel (e.g. "Account status"), one row each with its helper text. */
+.crud-form-options {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.75rem;
+    border: 1px solid var(--vaadin-border-color-secondary);
+    border-radius: var(--vaadin-radius-l, 12px);
+    overflow: hidden;
+}
+
+.crud-form-options-title {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--vaadin-border-color-secondary);
+    background: color-mix(in srgb, var(--vaadin-background-container) 60%, transparent);
     color: var(--vaadin-text-color-secondary);
     font-size: var(--aura-font-size-xs);
+    font-weight: var(--aura-font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.06em;
+}
+
+.crud-form-options > vaadin-checkbox {
+    padding: 0.65rem 1rem;
+}
+
+.crud-form-options > vaadin-checkbox + vaadin-checkbox {
+    border-top: 1px solid var(--vaadin-border-color-secondary);
+}
+
+.crud-form-options > vaadin-checkbox::part(label) {
+    font-weight: var(--aura-font-weight-medium);
+}
+
+.crud-form-options > vaadin-checkbox::part(helper-text) {
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-xs);
 }
 
 /* Link from a grid row to one of its lists (roles, scopes, filters...): a count chip, or a dashed "Add" chip when empty. */

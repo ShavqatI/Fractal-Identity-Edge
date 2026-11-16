@@ -181,6 +181,7 @@ class PermissionView extends VerticalLayout {
                     }, () -> { })));
             save.addThemeVariants(ButtonVariant.PRIMARY);
             var cancel = new Button("Cancel", event -> dialog.close());
+            CrudUi.addRequiredNote(dialog);
             dialog.getFooter().add(cancel, save);
             dialog.open();
         }, () -> { });

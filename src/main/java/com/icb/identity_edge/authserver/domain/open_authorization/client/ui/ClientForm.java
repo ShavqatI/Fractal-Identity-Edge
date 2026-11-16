@@ -51,7 +51,12 @@ class ClientForm extends FormLayout {
         clientId.setPrefixComponent(VaadinIcon.TAG.create());
         clientId.setHelperText("Sent by the application when it asks for tokens");
         clientSecret.setPrefixComponent(VaadinIcon.KEY.create());
-        add(name, clientId, clientSecret, enabled, accountNonLocked, accountNonExpired, credentialsNonExpired);
+        add(name, clientId, clientSecret);
+        enabled.setHelperText("Disabled clients can't get tokens");
+        accountNonLocked.setHelperText("Untick to lock the client out");
+        accountNonExpired.setHelperText("Untick to mark the client as expired");
+        credentialsNonExpired.setHelperText("Untick when the client secret has to be renewed");
+        CrudUi.addOptions(this, "Account status", enabled, accountNonLocked, accountNonExpired, credentialsNonExpired);
         setColspan(clientSecret, 2);
 
         preview = CrudUi.addPreview(this);

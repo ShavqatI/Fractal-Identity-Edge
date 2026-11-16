@@ -109,6 +109,8 @@ class TrafficLogView extends VerticalLayout {
         CrudUi.styleDialog(dialog, "vaadin:chart-timeline", "Request and response details from the gateway traffic log.");
         dialog.setWidth("50rem");
         dialog.add(form);
+        // Read-only: no "* Required" note.
+        dialog.getFooter().removeAll();
         dialog.getFooter().add(new Button("Close", event -> dialog.close()));
         dialog.open();
     }

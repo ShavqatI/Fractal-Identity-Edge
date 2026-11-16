@@ -52,8 +52,9 @@ class UserForm extends FormLayout {
         // Not a login form: keeps the browser from autofilling saved credentials.
         username.setAutocomplete(Autocomplete.OFF);
         password.setAutocomplete(Autocomplete.NEW_PASSWORD);
-        add(username, password, passwordChangeRequired);
-        setColspan(passwordChangeRequired, 2);
+        add(username, password);
+        passwordChangeRequired.setHelperText("The user has to choose a new password after signing in");
+        CrudUi.addOptions(this, "Sign-in", passwordChangeRequired);
 
         preview = CrudUi.addPreview(this);
         CrudUi.onChange(this::updatePreview, username, passwordChangeRequired);

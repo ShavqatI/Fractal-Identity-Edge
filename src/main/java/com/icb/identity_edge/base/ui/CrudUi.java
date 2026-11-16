@@ -6,6 +6,7 @@ import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
@@ -192,6 +193,28 @@ public final class CrudUi {
         dialog.setWidth("36rem");
         dialog.setMaxWidth("100%");
         dialog.getHeader().add(dialogHeader(new Icon(icon), title, subtitle));
+        addRequiredNote(dialog);
+    }
+
+    /** Puts a "* Required" note at the start of the dialog footer, left of the buttons added after it. */
+    public static void addRequiredNote(Dialog dialog) {
+        var note = new Span("* Required");
+        note.addClassName("crud-required-note");
+        dialog.getFooter().add(note);
+    }
+
+    /**
+     * Adds {@code options} (checkboxes, each with its helper text) to {@code form} on a titled panel spanning all
+     * columns, e.g. "Account status" with Enabled and Not locked.
+     */
+    public static void addOptions(FormLayout form, String title, Checkbox... options) {
+        var heading = new Span(title);
+        heading.addClassName("crud-form-options-title");
+        var panel = new Div(heading);
+        panel.add(options);
+        panel.addClassName("crud-form-options");
+        form.add(panel);
+        form.setColspan(panel, 2);
     }
 
     /** Icon-only Refresh button with a tooltip. */

@@ -27,7 +27,10 @@ class ClientSettingForm extends FormLayout implements ClientChildForm<ClientSett
 
     ClientSettingForm() {
         jwkSetUrl.setMaxLength(255);
-        add(proofKey, authorizationConsent, jwkSetUrl);
+        add(jwkSetUrl);
+        proofKey.setHelperText("Recommended for public clients such as single-page and mobile apps");
+        authorizationConsent.setHelperText("Users must approve the requested scopes before a token is issued");
+        CrudUi.addOptions(this, "Security", proofKey, authorizationConsent);
         setColspan(jwkSetUrl, 2);
         jwkSetUrl.setPrefixComponent(VaadinIcon.KEY.create());
         jwkSetUrl.setPlaceholder("https://app.example.com/.well-known/jwks.json");

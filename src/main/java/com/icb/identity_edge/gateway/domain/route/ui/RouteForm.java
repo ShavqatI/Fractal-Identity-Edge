@@ -36,7 +36,9 @@ class RouteForm extends FormLayout {
         priority.setHelperText("Lower is matched first");
         uri.setPrefixComponent(VaadinIcon.SERVER.create());
         priority.setPrefixComponent(VaadinIcon.SORT.create());
-        add(uri, priority, enabled);
+        add(uri, priority);
+        enabled.setHelperText("Disabled routes don't match any request");
+        CrudUi.addOptions(this, "Status", enabled);
         setColspan(uri, 2);
 
         preview = CrudUi.addPreview(this);
