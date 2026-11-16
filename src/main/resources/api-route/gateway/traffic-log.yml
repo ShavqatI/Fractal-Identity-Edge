@@ -1,0 +1,16 @@
+# NOTE: paths assumed from the cors-config pattern (api/v1/<resource>); adjust to the gateway's real endpoints.
+gateway:
+  traffic-log:
+    base-url: "${api.gateway-base-url}api/v1/traffic-log"
+    create:
+      url: "${gateway.traffic-log.base-url}"
+      method: POST
+    get-all:
+      url: "${gateway.traffic-log.base-url}"
+      method: GET
+    get-by-id:
+      url: "${gateway.traffic-log.base-url}/%s"
+      method: GET
+    get-by-uri:
+      url: "${gateway.traffic-log.base-url}/uri?uri=%s"
+      method: GET

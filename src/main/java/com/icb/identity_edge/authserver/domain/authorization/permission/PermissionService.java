@@ -9,9 +9,6 @@ import java.util.List;
 
 public interface PermissionService {
 
-    List<PermissionResponse> getUserPermissions(Authentication authentication);
-    List<PermissionResponse> getUserPermissions(String username);
-
     PermissionResponse create(PermissionRequest dto);
 
     PermissionResponse findById(Long id);
@@ -24,8 +21,5 @@ public interface PermissionService {
 
     void delete(Long id);
 
-    List<PermissionResponse> getActivePermissions(Authentication authentication);
-    List<PermissionActiveResponse> getUserActivePermissions(Authentication authentication);
-    boolean hasAccess(String username, String url, String httpMethod);
 
 }

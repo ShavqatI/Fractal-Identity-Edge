@@ -2,40 +2,67 @@ package com.icb.identity_edge.authserver.domain.resource;
 
 import com.icb.identity_edge.authserver.domain.resource.dto.ResourceRequest;
 import com.icb.identity_edge.authserver.domain.resource.dto.ResourceResponse;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.core.env.Environment;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
+import java.util.Objects;
 
+/**
+ * Calls the resource endpoints of the authorization server with {@link RestClient}. URLs and HTTP methods come from
+ * {@code api-route/authorization-server/resource.yml} ({@code authorization-server.resource.<operation>}).
+ * Errors from the server are thrown as {@link org.springframework.web.client.RestClientException}.
+ */
 @Service
 class ResourceServiceImpl implements ResourceService {
 
+    private static final String ROUTE = "authorization-server.resource.";
+
+    private final RestClient restClient;
+    private final Environment environment;
+
+    ResourceServiceImpl(RestClient.Builder restClientBuilder, Environment environment) {
+        this.restClient = restClientBuilder.build();
+        this.environment = environment;
+    }
+
     @Override
-    @Transactional
     public ResourceResponse create(ResourceRequest dto) {
-        return null;
+        return Objects.requireNonNull(request("create").contentType(MediaType.APPLICATION_JSON).body(dto)
+                .retrieve().body(ResourceResponse.class), "Empty response from create resource");
     }
 
     @Override
-    @Transactional(readOnly = true)
     public ResourceResponse findById(Long id) {
-        return null;
+        return Objects.requireNonNull(request("get-by-id", id)
+                .retrieve().body(ResourceResponse.class), "Empty response from get resource by id");
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<ResourceResponse> findAll() {
-        return null;
+        return Objects.requireNonNullElse(request("get-all")
+                .retrieve().body(new ParameterizedTypeReference<List<ResourceResponse>>() { }), List.of());
     }
 
     @Override
-    @Transactional
     public ResourceResponse update(Long id, ResourceRequest dto) {
-        return null;
+        return Objects.requireNonNull(request("update", id).contentType(MediaType.APPLICATION_JSON).body(dto)
+                .retrieve().body(ResourceResponse.class), "Empty response from update resource");
     }
 
     @Override
-    @Transactional
     public void delete(Long id) {
+        request("delete", id).retrieve().toBodilessEntity();
+    }
+
+    /** Starts a request for {@code operation}; {@code args} fill the {@code %s} placeholders of its URL. */
+    private RestClient.RequestBodySpec request(String operation, Object... args) {
+        String url = environment.getRequiredProperty(ROUTE + operation + ".url");
+        HttpMethod method = HttpMethod.valueOf(environment.getRequiredProperty(ROUTE + operation + ".method"));
+        return restClient.method(method).uri(String.format(url, args));
     }
 }

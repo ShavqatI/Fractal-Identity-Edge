@@ -10,7 +10,9 @@ import jakarta.annotation.security.PermitAll;
 
 /**
  * Top-level "Gateway" section. Views routed under {@code gateway/...}
- * appear as its submenu items.
+ * appear as its submenu items. Shown on a background illustrating the gateway
+ * ({@code images/gateway-background.svg}: CORS check, predicates, filters, routes and traffic log), with the text on
+ * a card (styles in styles.css).
  */
 @PermitAll
 @Route("gateway")
@@ -19,6 +21,12 @@ import jakarta.annotation.security.PermitAll;
 class GatewayView extends VerticalLayout {
 
     GatewayView() {
-        add(new ViewTitle("Gateway"), new Paragraph("API gateway configuration."));
+        var card = new VerticalLayout(new ViewTitle("Gateway"), new Paragraph("API gateway configuration."));
+        card.addClassName("section-card");
+        card.setWidth(null);
+
+        addClassName("gateway-view");
+        setSizeFull();
+        add(card);
     }
 }

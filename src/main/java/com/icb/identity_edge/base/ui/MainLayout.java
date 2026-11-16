@@ -1,8 +1,10 @@
 package com.icb.identity_edge.base.ui;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.Unit;
 import com.vaadin.flow.component.applayout.AppLayout;
+import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.avatar.AvatarVariant;
 import com.vaadin.flow.component.button.Button;
@@ -14,6 +16,9 @@ import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.orderedlayout.*;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
+import com.vaadin.flow.component.textfield.Autocomplete;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.Layout;
 import com.vaadin.flow.server.menu.MenuConfiguration;
 import com.vaadin.flow.server.menu.MenuEntry;
@@ -21,6 +26,8 @@ import com.vaadin.flow.spring.security.AuthenticationContext;
 import jakarta.annotation.security.PermitAll;
 
 import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -29,11 +36,57 @@ import java.util.Set;
 public final class MainLayout extends AppLayout {
 
     private final AuthenticationContext authenticationContext;
+    private final SideNav nav;
 
     MainLayout(AuthenticationContext authenticationContext) {
         this.authenticationContext = authenticationContext;
+        this.nav = createSideNav();
         setPrimarySection(Section.DRAWER);
-        addToDrawer(createApplicationHeader(), createApplicationDrawer(), createUserMenu(), createApplicationFooter());
+        addToDrawer(createApplicationHeader(), createMenuSearch(), createApplicationDrawer(), createUserMenu());
+    }
+
+    /** Search box above the menu; filters the menu items by title as the user types. */
+    private Component createMenuSearch() {
+        var search = new TextField();
+        search.setPlaceholder("Search menu");
+        search.setPrefixComponent(VaadinIcon.SEARCH.create());
+        search.setClearButtonVisible(true);
+        search.setValueChangeMode(ValueChangeMode.EAGER);
+        search.setWidthFull();
+        // Keeps the browser from autofilling the logged-in username here, which would filter the menu.
+        search.setAutocomplete(Autocomplete.OFF);
+        search.addValueChangeListener(event -> filterMenu(event.getValue()));
+        search.addKeyDownListener(Key.ESCAPE, event -> search.clear());
+
+        var wrapper = new HorizontalLayout(search);
+        wrapper.setWidthFull();
+        wrapper.setPadding(true);
+        return wrapper;
+    }
+
+    /**
+     * Shows only the menu items whose title contains {@code text} (ignoring case). An item stays visible when one of
+     * its submenu items matches (and is expanded to show it); all submenu items of a matching item stay visible.
+     * Blank text shows the whole menu.
+     */
+    private void filterMenu(String text) {
+        String query = text.strip().toLowerCase(Locale.ROOT);
+        nav.getItems().forEach(item -> filterItem(item, query, false));
+    }
+
+    /** Applies the filter to {@code item} and its submenu; returns whether it or a submenu item matches. */
+    private static boolean filterItem(SideNavItem item, String query, boolean ancestorMatches) {
+        boolean selfMatches = !query.isEmpty()
+                && Objects.requireNonNullElse(item.getLabel(), "").toLowerCase(Locale.ROOT).contains(query);
+        boolean childMatches = false;
+        for (SideNavItem child : item.getItems()) {
+            childMatches |= filterItem(child, query, ancestorMatches || selfMatches);
+        }
+        item.setVisible(query.isEmpty() || ancestorMatches || selfMatches || childMatches);
+        if (childMatches) {
+            item.setExpanded(true);
+        }
+        return selfMatches || childMatches;
     }
 
     /** Logged-in user's name and a logout button (logout also ends the identity-edge session). */
@@ -59,23 +112,20 @@ public final class MainLayout extends AppLayout {
         var appName = new Span("My Application");
         appName.addClassName("app-name");
 
-        var header = new HorizontalLayout(appLogo, appName);
+        // Collapses the sidebar. While it is collapsed, the toggle in the page title (ViewTitle) reopens it.
+        var drawerToggle = new DrawerToggle();
+        drawerToggle.addClassName("drawer-toggle");
+
+        var header = new HorizontalLayout(drawerToggle, appLogo, appName);
         header.setAlignItems(FlexComponent.Alignment.CENTER);
         header.setPadding(true);
         return header;
     }
 
     private Component createApplicationDrawer() {
-        var scroller = new Scroller(createSideNav());
+        var scroller = new Scroller(nav);
         scroller.addThemeVariants(ScrollerVariant.OVERFLOW_INDICATORS);
         return scroller;
-    }
-
-    private Component createApplicationFooter() {
-        var footer = new VerticalLayout(new Span("Made with ❤️ with Vaadin"));
-        footer.setAlignItems(FlexComponent.Alignment.CENTER);
-        footer.addClassName("app-footer");
-        return footer;
     }
 
     /**

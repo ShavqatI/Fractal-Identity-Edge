@@ -1,6 +1,7 @@
 package com.icb.identity_edge.authserver.domain.authorization.user.dto;
 
 import com.icb.identity_edge.authserver.domain.authorization.user.role.dto.UserRoleResponse;
+import org.jspecify.annotations.Nullable;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -14,7 +15,7 @@ public record UserResponse(
         boolean enabled,
         List<UserRoleResponse> roles,
         LocalDateTime createdDate,
-        LocalDateTime updatedDate
+        @Nullable LocalDateTime updatedDate
 
 ) {
 }

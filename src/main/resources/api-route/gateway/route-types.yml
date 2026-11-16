@@ -1,0 +1,63 @@
+# NOTE: paths assumed from the gateway's api/v1/<resource> pattern (route.yml has no type endpoints);
+# adjust to the gateway's real endpoints.
+gateway:
+  filter-type:
+    base-url: "${api.gateway-base-url}api/v1/filter-type"
+    create:
+      url: "${gateway.filter-type.base-url}"
+      method: POST
+    get-all:
+      url: "${gateway.filter-type.base-url}"
+      method: GET
+    get-by-id:
+      url: "${gateway.filter-type.base-url}/%s"
+      method: GET
+    get-by-name:
+      url: "${gateway.filter-type.base-url}/name/%s"
+      method: GET
+    update:
+      url: "${gateway.filter-type.base-url}/%s"
+      method: PUT
+    delete:
+      url: "${gateway.filter-type.base-url}/%s"
+      method: DELETE
+  predicate-type:
+    base-url: "${api.gateway-base-url}api/v1/predicate-type"
+    create:
+      url: "${gateway.predicate-type.base-url}"
+      method: POST
+    get-all:
+      url: "${gateway.predicate-type.base-url}"
+      method: GET
+    get-by-id:
+      url: "${gateway.predicate-type.base-url}/%s"
+      method: GET
+    get-by-name:
+      url: "${gateway.predicate-type.base-url}/name/%s"
+      method: GET
+    update:
+      url: "${gateway.predicate-type.base-url}/%s"
+      method: PUT
+    delete:
+      url: "${gateway.predicate-type.base-url}/%s"
+      method: DELETE
+  route-type:
+    base-url: "${api.gateway-base-url}api/v1/route-type"
+    create:
+      url: "${gateway.route-type.base-url}"
+      method: POST
+    get-all:
+      url: "${gateway.route-type.base-url}"
+      method: GET
+    get-by-id:
+      url: "${gateway.route-type.base-url}/%s"
+      method: GET
+    get-by-name:
+      url: "${gateway.route-type.base-url}/name/%s"
+      method: GET
+    update:
+      url: "${gateway.route-type.base-url}/%s"
+      method: PUT
+    delete:
+      url: "${gateway.route-type.base-url}/%s"
+      method: DELETE

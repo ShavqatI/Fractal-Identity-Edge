@@ -28,7 +28,9 @@ spring:
       - classpath:api-route/gateway/client.yml
       - classpath:api-route/gateway/cors-config.yml
       - classpath:api-route/gateway/route.yml
+      - classpath:api-route/gateway/route-types.yml
       - classpath:api-route/gateway/scope.yml
+      - classpath:api-route/gateway/traffic-log.yml
 
 server:
   port: ${PORT:7000}

@@ -1,0 +1,288 @@
+package com.icb.identity_edge.base.ui;
+
+import com.vaadin.flow.component.ClickEvent;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.ComponentEventListener;
+import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.HasValue;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.GridVariant;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.FlexLayout;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.data.provider.ItemCountChangeEvent;
+import com.vaadin.flow.data.provider.ListDataProvider;
+import com.vaadin.flow.data.value.HasValueChangeMode;
+import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.router.RouterLink;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * Building blocks shared by the CRUD pages (list view + form dialog), so they all look the same. Styles are in
+ * styles.css ({@code .crud-*}, {@code .code-pill}, {@code .method-pill}).
+ */
+public final class CrudUi {
+
+    private CrudUi() {
+    }
+
+    /**
+     * Page header: the title, a count badge next to it ({@code count}, whose text the page keeps up to date) and a
+     * one-line description below.
+     */
+    public static Component pageHeader(String title, Span count, String description) {
+        count.addClassName("crud-count");
+
+        var titleRow = new HorizontalLayout(new ViewTitle(title), count);
+        titleRow.setAlignItems(FlexComponent.Alignment.CENTER);
+
+        var text = new Paragraph(description);
+        text.addClassName("crud-description");
+
+        var header = new VerticalLayout(titleRow, text);
+        header.addClassName("crud-header");
+        header.setPadding(false);
+        header.setSpacing(false);
+        return header;
+    }
+
+    /** Count badge text: "12 roles", or "3 of 12" while a search hides some. */
+    public static String countText(int shown, int total, String singular, String plural) {
+        return shown == total ? total + " " + (total == 1 ? singular : plural) : shown + " of " + total;
+    }
+
+    /** Puts {@code component} (usually the grid) on a card that fills the remaining height. */
+    public static Div gridCard(Component component) {
+        var card = new Div(component);
+        card.addClassNames("crud-card", "crud-grid-card");
+        return card;
+    }
+
+    /** Form dialog header: an icon tile, the title and a short explanation. */
+    public static Component dialogHeader(VaadinIcon icon, String title, String subtitle) {
+        return dialogHeader(icon.create(), title, subtitle);
+    }
+
+    /** Live preview box at the top of a form: a "Preview" label followed by {@code content}. */
+    public static void fillPreview(Div preview, Component... content) {
+        var label = new Span("Preview");
+        label.addClassName("crud-form-preview-label");
+        preview.removeAll();
+        preview.add(label);
+        preview.add(content);
+    }
+
+    /** A code value (role code etc.) as a monospace pill; a dashed placeholder when blank. */
+    public static Span codePill(@Nullable String code, String placeholder) {
+        boolean blank = code == null || code.isBlank();
+        var pill = new Span(blank ? placeholder : code);
+        pill.addClassName("code-pill");
+        pill.setClassName("code-pill-empty", blank);
+        return pill;
+    }
+
+    /** An HTTP method as a coloured pill: GET green, POST blue, PUT orange, PATCH purple, DELETE red. */
+    public static Span methodPill(@Nullable String method) {
+        String value = method == null || method.isBlank() ? "ANY" : method.strip().toUpperCase(Locale.ROOT);
+        var pill = new Span(value);
+        pill.addClassNames("method-pill", "method-" + value.toLowerCase(Locale.ROOT));
+        return pill;
+    }
+
+    /**
+     * Lays out a list page in the common design: the header (title, count badge, description), {@code actionBar} on a
+     * toolbar card and {@code grid} on a card filling the rest of the page. The count badge follows the grid's item
+     * count, e.g. "12 scopes", or "3 of 12" while a search hides some.
+     */
+    public static void listPage(VerticalLayout view, String title, String description, Component actionBar,
+                                Grid<?> grid, String singular, String plural) {
+        var count = new Span();
+        bindCount(grid, count, singular, plural);
+
+        view.addClassName("crud-view");
+        styleToolbar(actionBar);
+        styleGrid(grid);
+        var card = gridCard(grid);
+        view.add(pageHeader(title, count, description), actionBar, card);
+        view.setFlexGrow(1, card);
+    }
+
+    /** Keeps {@code count} showing the grid's item count, e.g. "12 scopes", or "3 of 12" while a search hides some. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void bindCount(Grid<?> grid, Span count, String singular, String plural) {
+        count.setText(countText(0, 0, singular, plural));
+        ComponentUtil.addListener(grid, ItemCountChangeEvent.class, (ComponentEventListener) event ->
+                count.setText(countText(((ItemCountChangeEvent<?>) event).getItemCount(), totalCount(grid),
+                        singular, plural)));
+    }
+
+    /** Puts an action bar on a toolbar card; it wraps on narrow screens. */
+    public static void styleToolbar(Component actionBar) {
+        actionBar.getElement().getClassList().addAll(List.of("crud-card", "crud-toolbar"));
+        if (actionBar instanceof FlexLayout flex) {
+            flex.setFlexWrap(FlexLayout.FlexWrap.WRAP);
+        } else if (actionBar instanceof HorizontalLayout layout) {
+            layout.setWrap(true);
+        }
+    }
+
+    /** Common grid look: no outer border (the card has one), striped rows, small uppercase headers. */
+    public static void styleGrid(Grid<?> grid) {
+        grid.addClassName("crud-grid");
+        grid.addThemeVariants(GridVariant.NO_BORDER, GridVariant.ROW_STRIPES);
+    }
+
+    /** Shows a column's text in the secondary (grey, smaller) style, e.g. dates. */
+    public static void secondary(Grid.Column<?> column) {
+        column.setPartNameGenerator(item -> "secondary-cell");
+    }
+
+    /** Shows a column's text in monospace, e.g. URLs and paths. */
+    public static void monospace(Grid.Column<?> column) {
+        column.setPartNameGenerator(item -> "mono-cell");
+    }
+
+    /**
+     * Gives a form dialog the common look: replaces its plain title with the icon tile, title and {@code subtitle},
+     * and sets its width. The icon is a Vaadin icon name such as {@code vaadin:list} (e.g. the page's menu icon).
+     */
+    public static void styleDialog(Dialog dialog, String icon, String subtitle) {
+        String title = Objects.requireNonNullElse(dialog.getHeaderTitle(), "");
+        dialog.setHeaderTitle(null);
+        dialog.addClassName("crud-dialog");
+        dialog.setWidth("36rem");
+        dialog.setMaxWidth("100%");
+        dialog.getHeader().add(dialogHeader(new Icon(icon), title, subtitle));
+    }
+
+    /** Icon-only Refresh button with a tooltip. */
+    public static Button refreshButton(ComponentEventListener<ClickEvent<Button>> listener) {
+        var button = new Button(VaadinIcon.REFRESH.create(), listener);
+        button.setTooltipText("Reload");
+        button.setAriaLabel("Refresh");
+        return button;
+    }
+
+    /** Form dialog header: an icon tile, the title and a short explanation. */
+    public static Component dialogHeader(Icon icon, String title, String subtitle) {
+        var iconTile = new Div(icon);
+        iconTile.addClassName("crud-dialog-icon");
+
+        var titleText = new H2(title);
+        titleText.addClassName("crud-dialog-title");
+        var subtitleText = new Span(subtitle);
+        subtitleText.addClassName("crud-dialog-subtitle");
+
+        var text = new VerticalLayout(titleText, subtitleText);
+        text.setPadding(false);
+        text.setSpacing(false);
+
+        var header = new HorizontalLayout(iconTile, text);
+        header.setAlignItems(FlexComponent.Alignment.CENTER);
+        return header;
+    }
+
+    /** Number of items in the grid ignoring the search filter (0 when it has no in-memory items). */
+    private static int totalCount(Grid<?> grid) {
+        return grid.getDataProvider() instanceof ListDataProvider<?> provider ? provider.getItems().size() : 0;
+    }
+
+    /** A yes/no flag as a pill: "Yes" in green, "No" in grey. */
+    public static Span yesNo(boolean value) {
+        return statusPill(value ? "Yes" : "No", value ? "good" : "neutral");
+    }
+
+    /** A locked flag as a pill: "Locked" in red, "No" in grey. */
+    public static Span locked(boolean locked) {
+        return statusPill(locked ? "Locked" : "No", locked ? "bad" : "neutral");
+    }
+
+    /** A short status as a pill; {@code tone} is {@code good}, {@code bad} or {@code neutral}. */
+    public static Span statusPill(String text, String tone) {
+        var pill = new Span(text);
+        pill.addClassNames("status-pill", "status-" + tone);
+        return pill;
+    }
+
+    /** Text in the given style: {@code primary}, {@code secondary} or {@code muted}. */
+    public static Span text(String value, String style) {
+        var span = new Span(value);
+        span.addClassName("crud-" + style + "-text");
+        return span;
+    }
+    /**
+     * Adds the live preview box at the top of a form (spanning all its columns) and returns it, to be filled with
+     * {@link #fillPreview}.
+     */
+    public static Div addPreview(FormLayout form) {
+        var preview = new Div();
+        preview.addClassName("crud-form-preview");
+        form.addComponentAsFirst(preview);
+        form.setColspan(preview, 2);
+        return preview;
+    }
+
+    /** Runs {@code update} whenever one of {@code fields} changes; text fields report every keystroke. */
+    public static void onChange(Runnable update, HasValue<?, ?>... fields) {
+        for (var field : fields) {
+            if (field instanceof HasValueChangeMode mode) {
+                mode.setValueChangeMode(ValueChangeMode.EAGER);
+            }
+            field.addValueChangeListener(event -> update.run());
+        }
+    }
+
+    /** Preview text in {@code style} ({@code primary} or {@code secondary}), or {@code placeholder} muted when blank. */
+    public static Span previewText(@Nullable String value, String placeholder, String style) {
+        boolean blank = value == null || value.isBlank();
+        return text(blank ? placeholder : value.strip(), blank ? "muted" : style);
+    }
+
+    /** A URL or path in monospace for a preview, or {@code placeholder} muted when blank. */
+    public static Span previewUrl(@Nullable String value, String placeholder) {
+        boolean blank = value == null || value.isBlank();
+        return text(blank ? placeholder : value.strip(), blank ? "muted" : "url");
+    }
+
+    /** A drop-down item of a lookup value: its name as a code pill and its description in grey. */
+    public static Component lookupItem(@Nullable String name, @Nullable String description) {
+        var item = new HorizontalLayout(codePill(name, "—"));
+        item.setAlignItems(FlexComponent.Alignment.CENTER);
+        if (description != null && !description.isBlank()) {
+            item.add(text(description, "secondary"));
+        }
+        return item;
+    }
+
+    /**
+     * Turns {@code link} (to a list page of the row, e.g. a user's roles) into a count chip: the number of items and a
+     * chevron, with {@code tooltip} (usually the item names) on hover; a dashed "Add" chip when there are none.
+     */
+    public static RouterLink countLink(RouterLink link, int count, String tooltip) {
+        link.getElement().removeAllChildren();
+        link.addClassName("count-link");
+        if (count == 0) {
+            link.addClassName("count-link-empty");
+            link.add(VaadinIcon.PLUS.create(), new Span("Add"));
+            link.getElement().setAttribute("title", "None yet. Open to add");
+        } else {
+            link.add(new Span(String.valueOf(count)), VaadinIcon.ANGLE_RIGHT.create());
+            link.getElement().setAttribute("title", tooltip.isBlank() ? count + " item(s). Open to manage" : tooltip);
+        }
+        return link;
+    }
+}

@@ -2,116 +2,103 @@ package com.icb.identity_edge.authserver.domain.authorization.user.role.ui;
 
 import com.icb.identity_edge.authserver.domain.authorization.role.RoleService;
 import com.icb.identity_edge.authserver.domain.authorization.user.UserService;
-import com.icb.identity_edge.authserver.domain.authorization.user.dto.UserResponse;
 import com.icb.identity_edge.authserver.domain.authorization.user.role.UserRoleService;
+import com.icb.identity_edge.authserver.domain.authorization.user.role.dto.UserRoleRequest;
 import com.icb.identity_edge.authserver.domain.authorization.user.role.dto.UserRoleResponse;
-import com.icb.identity_edge.base.ui.ViewTitle;
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.router.BeforeEvent;
-import com.vaadin.flow.router.HasDynamicTitle;
-import com.vaadin.flow.router.HasUrlParameter;
+import com.icb.identity_edge.base.ui.ChildForm;
+import com.icb.identity_edge.base.ui.ChildListView;
 import com.vaadin.flow.router.Route;
-import org.jspecify.annotations.Nullable;
-
-import java.util.List;
-import java.util.Objects;
 import jakarta.annotation.security.PermitAll;
 
+import java.util.List;
+
 /**
- * Roles of one user, at {@code authorization-server/users/roles/{userId}}. The user id arrives through
- * {@link HasUrlParameter}. It is not in the side menu because it needs a user; it is opened from the
- * Users page.
+ * Roles of one user, at {@code authorization-server/users/roles/{userId}}: a {@link ChildListView} with Add, Edit and
+ * Delete. It is not in the side menu because it needs a user; it is opened from the Roles column of the Users page.
  */
 @PermitAll
 @Route("authorization-server/users/roles")
-public class UserRoleView extends VerticalLayout implements HasUrlParameter<Long>, HasDynamicTitle {
+public class UserRoleView extends ChildListView<UserRoleResponse, UserRoleRequest> {
 
     private final UserService userService;
     private final UserRoleService userRoleService;
     private final RoleService roleService;
-    private final UserRoleGrid grid = new UserRoleGrid();
-    private final HorizontalLayout toolbar = new HorizontalLayout();
-
-    private Long userId = 0L;
-    private String title = "User roles";
 
     UserRoleView(UserService userService, UserRoleService userRoleService, RoleService roleService) {
+        super(new UserRoleGrid());
         this.userService = userService;
         this.userRoleService = userRoleService;
         this.roleService = roleService;
-
-        toolbar.setWidthFull();
-        toolbar.setDefaultVerticalComponentAlignment(Alignment.CENTER);
-        grid.addItemClickListener(event -> openForm(event.getItem()));
-
-        setSizeFull();
-        add(toolbar, grid);
     }
 
     @Override
-    public void setParameter(BeforeEvent event, Long userId) {
-        this.userId = userId;
-        // The services are still stubs and return null until they are implemented.
-        @Nullable UserResponse user = userService.findById(userId);
-        title = "Roles of " + (user == null ? "user #" + userId : user.username());
-
-        var heading = new ViewTitle(title);
-        var back = new Button("Back to users", e -> getUI().ifPresent(ui -> ui.navigate("authorization-server/users")));
-        var assign = new Button("Assign role", e -> openForm(null));
-        assign.addThemeVariants(ButtonVariant.PRIMARY);
-
-        toolbar.removeAll();
-        toolbar.add(heading, back, assign);
-        toolbar.setFlexGrow(1, heading);
-        refresh();
+    protected String itemsLabel() {
+        return "Roles";
     }
 
     @Override
-    public String getPageTitle() {
-        return title;
+    protected String itemLabel() {
+        return "role";
     }
 
-    private void refresh() {
-        grid.setItems(Objects.requireNonNullElse(userRoleService.findAllByUserId(userId), List.of()));
+    @Override
+    protected String parentLabel() {
+        return "user";
     }
 
-    private void openForm(@Nullable UserRoleResponse userRole) {
-        var form = new UserRoleForm(Objects.requireNonNullElse(roleService.findAll(), List.of()));
-        form.setUserRole(userRole);
+    @Override
+    protected String parentName(Long parentId) {
+        return userService.findById(parentId).username();
+    }
 
-        var dialog = new Dialog(userRole == null ? "Assign role" : "Change role");
-        dialog.add(form);
+    @Override
+    protected String backLabel() {
+        return "Back to users";
+    }
 
-        var save = new Button("Save", event -> form.toRequest().ifPresent(request -> {
-            if (userRole == null) {
-                userRoleService.create(userId, request);
-            } else {
-                userRoleService.update(userId, userRole.id(), request);
-            }
-            dialog.close();
-            refresh();
-            Notification.show("Role saved", 3000, Notification.Position.BOTTOM_END)
-                    .addThemeVariants(NotificationVariant.SUCCESS);
-        }));
-        save.addThemeVariants(ButtonVariant.PRIMARY);
-        var cancel = new Button("Cancel", event -> dialog.close());
-        dialog.getFooter().add(cancel, save);
+    @Override
+    protected String backRoute() {
+        return "authorization-server/users";
+    }
 
-        if (userRole != null) {
-            var remove = new Button("Remove", event -> {
-                userRoleService.delete(userId, userRole.id());
-                dialog.close();
-                refresh();
-            });
-            remove.addThemeVariants(ButtonVariant.ERROR);
-            dialog.getFooter().addComponentAsFirst(remove);
-        }
-        dialog.open();
+    /** The user's role assignments ({@code GET /user/{userId}/role}). */
+    @Override
+    protected List<UserRoleResponse> findAll(Long parentId) {
+        return userRoleService.findAllByUserId(parentId);
+    }
+
+    @Override
+    protected void create(Long parentId, UserRoleRequest request) {
+        userRoleService.create(parentId, request);
+    }
+
+    @Override
+    protected void update(Long parentId, Long id, UserRoleRequest request) {
+        userRoleService.update(parentId, id, request);
+    }
+
+    @Override
+    protected void delete(Long parentId, Long id) {
+        userRoleService.delete(parentId, id);
+    }
+
+    @Override
+    protected Long idOf(UserRoleResponse item) {
+        return item.id();
+    }
+
+    @Override
+    protected String searchText(UserRoleResponse item) {
+        return item.role() == null ? "" : text(item.role().code(), item.role().name());
+    }
+
+    @Override
+    protected String describe(UserRoleResponse item) {
+        return item.role() == null ? "" : item.role().code();
+    }
+
+    @Override
+    protected ChildForm<UserRoleResponse, UserRoleRequest> createForm() {
+        return new UserRoleForm(roleService.findAll());
     }
 }
