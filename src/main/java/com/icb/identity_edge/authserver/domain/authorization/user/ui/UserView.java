@@ -5,11 +5,18 @@ import com.icb.identity_edge.authserver.domain.authorization.user.dto.ChangePass
 import com.icb.identity_edge.authserver.domain.authorization.user.dto.ResetPasswordRequest;
 import com.icb.identity_edge.authserver.domain.authorization.user.dto.UserResponse;
 import com.icb.identity_edge.base.ui.CrudUi;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.Shortcuts;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.menubar.MenuBar;
+import com.vaadin.flow.component.menubar.MenuBarVariant;
+import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -52,11 +59,15 @@ class   UserView extends VerticalLayout {
     private final Button addButton = new Button("Add", VaadinIcon.PLUS.create(), event -> openForm(null));
     private final Button editButton = new Button("Edit", VaadinIcon.EDIT.create(), event -> editSelected());
     private final Button deleteButton = new Button("Delete", VaadinIcon.TRASH.create(), event -> deleteSelected());
-    private final Button resetPasswordButton =
-            new Button("Reset password", VaadinIcon.KEY.create(), event -> resetPasswordOfSelected());
-    private final Button changePasswordButton =
-            new Button("Change password", VaadinIcon.PASSWORD.create(), event -> changePasswordOfSelected());
-    private final Button lockButton = new Button("Lock", VaadinIcon.LOCK.create(), event -> toggleLockOfSelected());
+    /** "More" menu on the row-action segment: the less frequent actions on the selected user. */
+    private final MenuBar moreMenu = new MenuBar();
+    private final MenuItem moreItem = moreMenu.addItem(menuLabel(VaadinIcon.ELLIPSIS_DOTS_H, "More"));
+    private final MenuItem resetPasswordItem = moreItem.getSubMenu()
+            .addItem(menuLabel(VaadinIcon.KEY, "Reset password"), event -> resetPasswordOfSelected());
+    private final MenuItem changePasswordItem = moreItem.getSubMenu()
+            .addItem(menuLabel(VaadinIcon.PASSWORD, "Change password"), event -> changePasswordOfSelected());
+    private final MenuItem lockItem = moreItem.getSubMenu()
+            .addItem(menuLabel(VaadinIcon.LOCK, "Lock"), event -> toggleLockOfSelected());
     private final Button refreshButton = CrudUi.refreshButton(event -> refresh());
 
     UserView(UserService userService, Validator validator) {
@@ -72,6 +83,13 @@ class   UserView extends VerticalLayout {
             grid.select(event.getItem());
             editSelected();
         });
+        // Keyboard, while the grid has focus: Enter edits the selected user, Delete deletes it.
+        Shortcuts.addShortcutListener(grid, this::editSelected, Key.ENTER).listenOn(grid);
+        Shortcuts.addShortcutListener(grid, this::deleteSelected, Key.DELETE).listenOn(grid);
+
+        moreMenu.addThemeVariants(MenuBarVariant.TERTIARY);
+        moreMenu.addClassName(CrudUi.ROW_ACTION);
+        moreMenu.setTooltipText(moreItem, "Password and lock actions");
 
         setSizeFull();
         CrudUi.listPage(this, "Users", "People who can sign in through the authorization server, with their roles and passwords.", createActionBar(), grid,
@@ -93,8 +111,8 @@ class   UserView extends VerticalLayout {
         search.setAutocomplete(Autocomplete.OFF);
 
         var spacer = new HorizontalLayout();
-        var actionBar = new HorizontalLayout(addButton, editButton, deleteButton, resetPasswordButton,
-                changePasswordButton, lockButton, spacer, search, refreshButton);
+        var actionBar = new HorizontalLayout(addButton, editButton, deleteButton, moreMenu, spacer, search,
+                refreshButton);
         actionBar.setWidthFull();
         actionBar.setFlexGrow(1, spacer);
         actionBar.setDefaultVerticalComponentAlignment(Alignment.CENTER);
@@ -104,11 +122,21 @@ class   UserView extends VerticalLayout {
 
     private void updateActionBar() {
         Optional<UserResponse> selected = selectedUser();
-        List.of(editButton, deleteButton, resetPasswordButton, changePasswordButton, lockButton)
-                .forEach(button -> button.setEnabled(selected.isPresent()));
+        List.of(editButton, deleteButton).forEach(button -> button.setEnabled(selected.isPresent()));
+        List.of(moreItem, resetPasswordItem, changePasswordItem, lockItem)
+                .forEach(item -> item.setEnabled(selected.isPresent()));
         boolean locked = selected.map(user -> !user.accountNonLocked()).orElse(false);
-        lockButton.setText(locked ? "Unlock" : "Lock");
-        lockButton.setIcon(locked ? VaadinIcon.UNLOCK.create() : VaadinIcon.LOCK.create());
+        lockItem.removeAll();
+        lockItem.add(menuLabel(locked ? VaadinIcon.UNLOCK : VaadinIcon.LOCK, locked ? "Unlock" : "Lock"));
+    }
+
+    /** A menu item's content: an icon and a text. */
+    private static Component menuLabel(VaadinIcon icon, String text) {
+        var label = new HorizontalLayout(icon.create(), new Span(text));
+        label.setAlignItems(Alignment.CENTER);
+        label.setSpacing(false);
+        label.addClassName("crud-menu-label");
+        return label;
     }
 
     private Optional<UserResponse> selectedUser() {
@@ -182,7 +210,10 @@ class   UserView extends VerticalLayout {
                 }, () -> { });
             });
             save.addThemeVariants(ButtonVariant.PRIMARY);
-            dialog.getFooter().add(new Button("Cancel", event -> dialog.close()), save);
+            var cancel = new Button("Cancel");
+            CrudUi.guardUnsavedChanges(dialog, () -> !password.isEmpty(), cancel);
+            CrudUi.saveShortcut(save);
+            dialog.getFooter().add(cancel, save);
             dialog.open();
         });
     }
@@ -213,7 +244,10 @@ class   UserView extends VerticalLayout {
                 }, () -> { });
             });
             save.addThemeVariants(ButtonVariant.PRIMARY);
-            dialog.getFooter().add(new Button("Cancel", event -> dialog.close()), save);
+            var cancel = new Button("Cancel");
+            CrudUi.guardUnsavedChanges(dialog, () -> !oldPassword.isEmpty() || !newPassword.isEmpty(), cancel);
+            CrudUi.saveShortcut(save);
+            dialog.getFooter().add(cancel, save);
             dialog.open();
         });
     }
@@ -258,7 +292,9 @@ class   UserView extends VerticalLayout {
             showSuccess("User " + request.username() + " saved");
         }, () -> { })));
         save.addThemeVariants(ButtonVariant.PRIMARY);
-        var cancel = new Button("Cancel", event -> dialog.close());
+        var cancel = new Button("Cancel");
+        CrudUi.guardUnsavedChanges(dialog, form::hasChanges, cancel);
+        CrudUi.saveShortcut(save);
         dialog.getFooter().add(cancel, save);
         dialog.open();
     }

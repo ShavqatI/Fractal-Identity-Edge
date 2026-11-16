@@ -993,3 +993,18 @@ vaadin-app-layout.sidebar-collapsed:not([overlay]) {
     box-shadow: 0 0 8px color-mix(in srgb, var(--aura-accent-color) 60%, transparent);
 }
 
+
+/* Icon + text inside a menu item (e.g. the Users page's More menu). */
+.crud-menu-label {
+    gap: 0.5rem;
+}
+
+.crud-menu-label vaadin-icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--vaadin-text-color-secondary);
+}
+
+.crud-toolbar-actions vaadin-menu-bar {
+    flex: none;
+}

@@ -5,6 +5,8 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasValue;
+import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -36,6 +38,7 @@ import org.springframework.web.client.RestClientResponseException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 
 /**
  * Building blocks shared by the CRUD pages (list view + form dialog), so they all look the same. Styles are in
@@ -46,6 +49,9 @@ public final class CrudUi {
     private static final String EMPTY_STATE = "crud-empty-state";
     private static final String COUNT_UPDATER = "crud-count-updater";
     private static final String LAST_ERROR = "crud-last-error";
+
+    /** Class name that puts a toolbar component (e.g. a More menu) on the row-action segment. */
+    public static final String ROW_ACTION = "crud-row-action";
 
     private CrudUi() {
     }
@@ -208,11 +214,12 @@ public final class CrudUi {
      * while a row is selected. Icon-only buttons (Reload) stay where they are.
      */
     private static <T> void groupRowActions(HorizontalLayout toolbar, Grid<T> grid) {
-        List<Button> rowActions = toolbar.getChildren()
-                .filter(Button.class::isInstance)
-                .map(Button.class::cast)
-                .filter(button -> !button.getText().isBlank()
-                        && !button.getThemeNames().contains(ButtonVariant.PRIMARY.getVariantName()))
+        // Buttons with text other than the primary one, and anything marked as a row action (e.g. a More menu).
+        List<Component> rowActions = toolbar.getChildren()
+                .filter(child -> child instanceof Button button
+                        ? !button.getText().isBlank()
+                        && !button.getThemeNames().contains(ButtonVariant.PRIMARY.getVariantName())
+                        : child.getElement().getClassList().contains(ROW_ACTION))
                 .toList();
         if (rowActions.isEmpty()) {
             return;
@@ -224,9 +231,11 @@ public final class CrudUi {
         segment.addClassName("crud-toolbar-actions");
         segment.setAlignItems(FlexComponent.Alignment.CENTER);
         segment.setSpacing(false);
-        rowActions.forEach(button -> {
-            button.addThemeVariants(ButtonVariant.TERTIARY);
-            segment.add(button);
+        rowActions.forEach(action -> {
+            if (action instanceof Button button) {
+                button.addThemeVariants(ButtonVariant.TERTIARY);
+            }
+            segment.add(action);
         });
         toolbar.addComponentAtIndex(position, segment);
 
@@ -548,5 +557,28 @@ public final class CrudUi {
             link.getElement().setAttribute("title", tooltip.isBlank() ? count + " item(s). Open to manage" : tooltip);
         }
         return link;
+    }
+    /**
+     * Asks before a form dialog loses unsaved changes: closing it with Escape, a click outside or {@code cancel}
+     * closes it right away when {@code hasChanges} is false, and otherwise asks "Discard changes?" first.
+     * {@code cancel} must not close the dialog itself.
+     */
+    public static void guardUnsavedChanges(Dialog dialog, BooleanSupplier hasChanges, Button cancel) {
+        Runnable close = () -> {
+            if (!hasChanges.getAsBoolean()) {
+                dialog.close();
+                return;
+            }
+            confirmDialog("Discard changes?", "What you entered in this form has not been saved and will be lost.",
+                    "Discard", event -> dialog.close()).open();
+        };
+        dialog.addDialogCloseActionListener(event -> close.run());
+        cancel.addClickListener(event -> close.run());
+    }
+
+    /** Ctrl+Enter clicks {@code save} while its dialog is open; shown in the button's tooltip. */
+    public static void saveShortcut(Button save) {
+        save.addClickShortcut(Key.ENTER, KeyModifier.CONTROL);
+        save.setTooltipText("Save (Ctrl+Enter)");
     }
 }

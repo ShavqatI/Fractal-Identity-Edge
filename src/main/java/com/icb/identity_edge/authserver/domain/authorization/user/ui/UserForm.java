@@ -39,6 +39,9 @@ class UserForm extends FormLayout {
     private final Map<String, HasValidation> fields = Map.of("username", username, "password", password);
     private final Validator validator;
 
+    /** Username the form was filled with, to tell whether the user changed anything. */
+    private String initialUsername = "";
+
     UserForm(Validator validator) {
         this.validator = validator;
         username.setRequiredIndicatorVisible(true);
@@ -63,10 +66,16 @@ class UserForm extends FormLayout {
 
     /** Fills the form from an existing user, or clears it when {@code user} is {@code null}. */
     void setUser(@Nullable UserResponse user) {
+        initialUsername = user == null ? "" : user.username();
         username.setValue(user == null ? "" : user.username());
         password.clear();
         password.setHelperText(user == null ? "" : "Saving replaces the user's password with this one");
         passwordChangeRequired.setValue(false);
+    }
+
+    /** Whether anything was entered or changed since {@link #setUser}. */
+    boolean hasChanges() {
+        return !username.getValue().equals(initialUsername) || !password.isEmpty() || passwordChangeRequired.getValue();
     }
 
     /** Returns the request, or empty and marks the invalid fields when it breaks the validation rules. */
