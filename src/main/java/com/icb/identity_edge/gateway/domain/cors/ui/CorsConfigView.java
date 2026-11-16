@@ -5,7 +5,6 @@ import com.icb.identity_edge.gateway.domain.cors.dto.CorsConfigResponse;
 import com.icb.identity_edge.base.ui.CrudUi;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -101,9 +100,14 @@ class CorsConfigView extends VerticalLayout {
     }
 
     private void refresh() {
-        call("load CORS origins", () -> grid.setItems(
-                Objects.requireNonNullElse(corsConfigService.findAll().collectList().block(), List.of())),
-                () -> grid.setItems(List.of()));
+        call("load CORS origins", () -> {
+            grid.setItems(
+                Objects.requireNonNullElse(corsConfigService.findAll().collectList().block(), List.of()));
+            CrudUi.loadSucceeded(grid);
+        }, () -> {
+            grid.setItems(List.of());
+            CrudUi.loadFailed(grid, this::refresh);
+        });
         // setItems clears the selection.
         updateActionBar();
     }
@@ -117,15 +121,13 @@ class CorsConfigView extends VerticalLayout {
 
     private void deleteSelected() {
         selectedCorsConfig().ifPresent(cors -> {
-            var confirm = new ConfirmDialog("Delete origin " + cors.origin() + "?",
+            var confirm = CrudUi.confirmDialog("Delete origin " + cors.origin() + "?",
                     "The origin will be deleted on the gateway.", "Delete",
                     event -> call("delete CORS origin", () -> {
                         corsConfigService.delete(cors.id()).block();
                         refresh();
                         showSuccess("Origin " + cors.origin() + " deleted");
                     }, () -> { }));
-            confirm.setConfirmButtonTheme("error primary");
-            confirm.setCancelable(true);
             confirm.open();
         });
     }
@@ -163,6 +165,7 @@ class CorsConfigView extends VerticalLayout {
             call.run();
         } catch (RestClientException e) {
             log.warn("Failed to {}", action, e);
+            CrudUi.rememberError(grid, e);
             String detail = e instanceof RestClientResponseException response
                     ? " (HTTP " + response.getStatusCode().value() + ")"
                     : " (gateway not reachable)";

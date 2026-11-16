@@ -29,7 +29,9 @@ import com.vaadin.flow.data.value.HasValueChangeMode;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
+import com.vaadin.flow.function.SerializableRunnable;
 import org.jspecify.annotations.Nullable;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +42,10 @@ import java.util.Objects;
  * styles.css ({@code .crud-*}, {@code .code-pill}, {@code .method-pill}).
  */
 public final class CrudUi {
+
+    private static final String EMPTY_STATE = "crud-empty-state";
+    private static final String COUNT_UPDATER = "crud-count-updater";
+    private static final String LAST_ERROR = "crud-last-error";
 
     private CrudUi() {
     }
@@ -175,6 +181,14 @@ public final class CrudUi {
         ComponentUtil.addListener(grid, ItemCountChangeEvent.class, (ComponentEventListener) event ->
                 count.setText(countText(((ItemCountChangeEvent<?>) event).getItemCount(), totalCount(grid),
                         singular, plural)));
+        // The event only fires when the shown count changes; after a reload the total may have changed alone.
+        ComponentUtil.setData(grid, COUNT_UPDATER, (SerializableRunnable) () ->
+                count.setText(countText(shownCount(grid), totalCount(grid), singular, plural)));
+    }
+
+    /** Number of items the grid shows (after the search filter), or 0 when it has no in-memory items. */
+    private static int shownCount(Grid<?> grid) {
+        return grid.getDataProvider() instanceof ListDataProvider<?> ? grid.getListDataView().getItemCount() : 0;
     }
 
     /** Styles an action bar as the toolbar at the top of the grid card; it wraps on narrow screens. */
@@ -234,8 +248,128 @@ public final class CrudUi {
         grid.addClassName("crud-grid");
         grid.addThemeVariants(GridVariant.NO_BORDER);
         grid.getColumns().forEach(column -> column.setResizable(true));
-        grid.setEmptyStateComponent(emptyState(
-                Objects.requireNonNullElse(grid.getEmptyStateText(), "Nothing here yet")));
+        var empty = emptyState(Objects.requireNonNullElse(grid.getEmptyStateText(), "Nothing here yet"));
+        ComponentUtil.setData(grid, EMPTY_STATE, empty);
+        grid.setEmptyStateComponent(empty);
+    }
+
+    /** Remembers why the last backend call of a page failed, for {@link #loadFailed}. */
+    public static void rememberError(Grid<?> grid, Throwable error) {
+        ComponentUtil.setData(grid, LAST_ERROR, error);
+    }
+
+    /** After the grid's items were loaded: shows the normal empty state again and updates the count badge. */
+    public static void loadSucceeded(Grid<?> grid) {
+        ComponentUtil.setData(grid, LAST_ERROR, null);
+        if (ComponentUtil.getData(grid, EMPTY_STATE) instanceof Component empty) {
+            grid.setEmptyStateComponent(empty);
+        }
+        updateCount(grid);
+    }
+
+    /**
+     * After loading the grid's items failed (the grid is empty): shows an error panel in the grid instead of "No
+     * items found", saying why (from {@link #rememberError}) and with a Retry button that runs {@code retry}.
+     */
+    public static void loadFailed(Grid<?> grid, Runnable retry) {
+        Throwable error = ComponentUtil.getData(grid, LAST_ERROR) instanceof Throwable t ? t : null;
+        grid.setEmptyStateComponent(errorState(serverName(grid), error, retry));
+        updateCount(grid);
+    }
+
+    private static void updateCount(Grid<?> grid) {
+        if (ComponentUtil.getData(grid, COUNT_UPDATER) instanceof SerializableRunnable update) {
+            update.run();
+        }
+    }
+
+    /** Error panel of a grid whose items could not be loaded: what went wrong, what to do, and Retry. */
+    private static Component errorState(String server, @Nullable Throwable error, Runnable retry) {
+        String title;
+        String hint;
+        if (error instanceof RestClientResponseException response) {
+            int status = response.getStatusCode().value();
+            if (status == 404) {
+                title = "This list is not available";
+                hint = "The " + server + " has no endpoint for it (HTTP 404). It may not be implemented there yet.";
+            } else if (status == 401 || status == 403) {
+                title = "Access denied";
+                hint = "The " + server + " refused the request (HTTP " + status + "). Your account may lack the "
+                        + "permission, or the session expired: sign in again.";
+            } else {
+                title = "The " + server + " returned an error";
+                hint = "It answered with HTTP " + status + ". Try again; if it persists, check the server's logs.";
+            }
+        } else {
+            title = "The " + server + " can't be reached";
+            hint = "It did not answer. Check that it is running and reachable from this console, then retry.";
+        }
+
+        var icon = new Div(VaadinIcon.WARNING.create());
+        icon.addClassNames("crud-empty-icon", "crud-error-icon");
+        var titleText = new Span(title);
+        titleText.addClassName("crud-empty-title");
+        var hintText = new Span(hint);
+        hintText.addClassName("crud-empty-hint");
+        var retryButton = new Button("Retry", VaadinIcon.REFRESH.create(), event -> retry.run());
+        retryButton.addClassName("crud-error-retry");
+
+        var panel = new VerticalLayout(icon, titleText, hintText, retryButton);
+        panel.addClassName("crud-empty");
+        panel.setAlignItems(FlexComponent.Alignment.CENTER);
+        panel.setSpacing(false);
+        return panel;
+    }
+
+    /** "API gateway" or "authorization server", from the route of the page the grid is on. */
+    private static String serverName(Component component) {
+        for (Component current = component; current != null; current = current.getParent().orElse(null)) {
+            Route route = current.getClass().getAnnotation(Route.class);
+            if (route != null) {
+                return route.value().startsWith("gateway") ? "API gateway" : "authorization server";
+            }
+        }
+        return "server";
+    }
+
+    /**
+     * A confirmation dialog for a destructive action (delete, remove, lock...): a red warning tile, {@code title} and
+     * {@code text}, Cancel and a red {@code confirmText} button that closes the dialog and runs {@code onConfirm}.
+     * Call {@code open()} on the result.
+     */
+    public static Dialog confirmDialog(String title, String text, String confirmText,
+                                       ComponentEventListener<ClickEvent<Button>> onConfirm) {
+        var dialog = new Dialog();
+        dialog.addClassNames("crud-dialog", "crud-confirm-dialog");
+        dialog.setWidth("28rem");
+        dialog.setMaxWidth("100%");
+
+        var icon = new Div(VaadinIcon.WARNING.create());
+        icon.addClassNames("crud-dialog-icon", "crud-danger-icon");
+        var titleText = new H2(title);
+        titleText.addClassName("crud-dialog-title");
+        var header = new HorizontalLayout(icon, titleText);
+        header.setAlignItems(FlexComponent.Alignment.CENTER);
+        dialog.getHeader().add(header);
+
+        var body = new Paragraph(text);
+        body.addClassName("crud-confirm-text");
+        dialog.add(body);
+
+        var cancel = new Button("Cancel", event -> dialog.close());
+        var confirm = new Button(confirmText, event -> {
+            dialog.close();
+            onConfirm.onComponentEvent(event);
+        });
+        confirm.addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.ERROR);
+        dialog.getFooter().add(cancel, confirm);
+        // Keyboard users land on Cancel, the safe choice.
+        dialog.addOpenedChangeListener(event -> {
+            if (event.isOpened()) {
+                cancel.focus();
+            }
+        });
+        return dialog;
     }
 
     /** Empty-state panel of a grid: an icon, {@code text} (e.g. "No roles found") and a hint. */

@@ -7,7 +7,6 @@ import com.icb.identity_edge.authserver.domain.authorization.user.dto.UserRespon
 import com.icb.identity_edge.base.ui.CrudUi;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -117,7 +116,13 @@ class   UserView extends VerticalLayout {
     }
 
     private void refresh() {
-        call("load users", () -> grid.setItems(userService.findAll()), () -> grid.setItems(List.of()));
+        call("load users", () -> {
+            grid.setItems(userService.findAll());
+            CrudUi.loadSucceeded(grid);
+        }, () -> {
+            grid.setItems(List.of());
+            CrudUi.loadFailed(grid, this::refresh);
+        });
         // setItems clears the selection.
         updateActionBar();
     }
@@ -259,9 +264,7 @@ class   UserView extends VerticalLayout {
     }
 
     private static void confirm(String header, String text, String confirmText, Runnable onConfirm) {
-        var confirm = new ConfirmDialog(header, text, confirmText, event -> onConfirm.run());
-        confirm.setConfirmButtonTheme("error primary");
-        confirm.setCancelable(true);
+        var confirm = CrudUi.confirmDialog(header, text, confirmText, event -> onConfirm.run());
         confirm.open();
     }
 
@@ -271,6 +274,7 @@ class   UserView extends VerticalLayout {
             call.run();
         } catch (RestClientException e) {
             log.warn("Failed to {}", action, e);
+            CrudUi.rememberError(grid, e);
             String detail = e instanceof RestClientResponseException response
                     ? " (HTTP " + response.getStatusCode().value() + ")"
                     : " (authorization server not reachable)";

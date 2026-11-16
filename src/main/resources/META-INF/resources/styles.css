@@ -961,3 +961,35 @@ vaadin-app-layout.sidebar-collapsed:not([overlay]) {
     margin: 0.5rem 0.375rem 0.75rem;
     padding: 0.5rem 0;
 }
+
+/* ===== Load errors, destructive confirmations, loading bar ===== */
+
+/* Grid that could not be loaded: red warning tile and a Retry button in place of the empty state. */
+.crud-error-icon {
+    background: color-mix(in srgb, var(--aura-red, #dc2626) 12%, transparent);
+    color: var(--aura-red-text, var(--aura-red, #dc2626));
+}
+
+.crud-error-retry {
+    margin-top: 0.75rem;
+}
+
+/* Delete / remove / lock confirmation: red tile in the header, the explanation in the body. */
+.crud-danger-icon {
+    background: color-mix(in srgb, var(--aura-red, #dc2626) 14%, transparent);
+    color: var(--aura-red-text, var(--aura-red, #dc2626));
+}
+
+.crud-confirm-text {
+    margin: 0;
+    color: var(--vaadin-text-color-secondary);
+    line-height: 1.5;
+}
+
+/* Vaadin's loading indicator (shown while the server works): a clear accent bar at the top of the window. */
+.v-loading-indicator {
+    height: 3px !important;
+    background: var(--aura-accent-color) !important;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--aura-accent-color) 60%, transparent);
+}
+

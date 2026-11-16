@@ -2,7 +2,6 @@ package com.icb.identity_edge.base.ui;
 
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Span;
@@ -194,8 +193,13 @@ public abstract class ChildListView<T, Q> extends VerticalLayout implements HasU
     }
 
     private void refresh() {
-        call("load " + itemsLabel().toLowerCase(Locale.ROOT), () -> setItems(findAll(parentId)),
-                () -> setItems(List.of()));
+        call("load " + itemsLabel().toLowerCase(Locale.ROOT), () -> {
+            setItems(findAll(parentId));
+            CrudUi.loadSucceeded(grid);
+        }, () -> {
+            setItems(List.of());
+            CrudUi.loadFailed(grid, this::refresh);
+        });
         // setItems clears the selection.
         updateActionBar();
     }
@@ -219,7 +223,7 @@ public abstract class ChildListView<T, Q> extends VerticalLayout implements HasU
     private void deleteSelected() {
         selectedItem().ifPresent(item -> {
             String description = describe(item);
-            var confirm = new ConfirmDialog("Delete " + itemLabel() + "?",
+            var confirm = CrudUi.confirmDialog("Delete " + itemLabel() + "?",
                     (description.isEmpty() ? "The " + itemLabel() : "\"" + description + "\"")
                             + " will be removed from this " + parentLabel() + ".",
                     "Delete", event -> call("delete " + itemLabel(), () -> {
@@ -227,8 +231,6 @@ public abstract class ChildListView<T, Q> extends VerticalLayout implements HasU
                         refresh();
                         showSuccess(capitalized(itemLabel()) + " deleted");
                     }, () -> { }));
-            confirm.setConfirmButtonTheme("error primary");
-            confirm.setCancelable(true);
             confirm.open();
         });
     }
@@ -269,6 +271,7 @@ public abstract class ChildListView<T, Q> extends VerticalLayout implements HasU
             call.run();
         } catch (RestClientException e) {
             log.warn("Failed to {} ({} {})", action, parentLabel(), parentId, e);
+            CrudUi.rememberError(grid, e);
             String detail = e instanceof RestClientResponseException response
                     ? " (HTTP " + response.getStatusCode().value() + ")"
                     : " (server not reachable)";

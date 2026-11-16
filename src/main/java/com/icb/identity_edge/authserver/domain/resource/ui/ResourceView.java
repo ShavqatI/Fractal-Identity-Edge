@@ -5,7 +5,6 @@ import com.icb.identity_edge.authserver.domain.resource.dto.ResourceResponse;
 import com.icb.identity_edge.base.ui.CrudUi;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -100,7 +99,13 @@ class ResourceView extends VerticalLayout {
     }
 
     private void refresh() {
-        call("load resources", () -> grid.setItems(resourceService.findAll()), () -> grid.setItems(List.of()));
+        call("load resources", () -> {
+            grid.setItems(resourceService.findAll());
+            CrudUi.loadSucceeded(grid);
+        }, () -> {
+            grid.setItems(List.of());
+            CrudUi.loadFailed(grid, this::refresh);
+        });
         // setItems clears the selection.
         updateActionBar();
     }
@@ -113,15 +118,13 @@ class ResourceView extends VerticalLayout {
 
     private void deleteSelected() {
         selectedResource().ifPresent(resource -> {
-            var confirm = new ConfirmDialog("Delete resource " + resource.name() + "?",
+            var confirm = CrudUi.confirmDialog("Delete resource " + resource.name() + "?",
                     "The resource \"" + resource.url() + "\" will be deleted on the authorization server.",
                     "Delete", event -> call("delete resource", () -> {
                         resourceService.delete(resource.id());
                         refresh();
                         showSuccess("Resource " + resource.name() + " deleted");
                     }, () -> { }));
-            confirm.setConfirmButtonTheme("error primary");
-            confirm.setCancelable(true);
             confirm.open();
         });
     }
@@ -158,6 +161,7 @@ class ResourceView extends VerticalLayout {
             call.run();
         } catch (RestClientException e) {
             log.warn("Failed to {}", action, e);
+            CrudUi.rememberError(grid, e);
             String detail = e instanceof RestClientResponseException response
                     ? " (HTTP " + response.getStatusCode().value() + ")"
                     : " (authorization server not reachable)";

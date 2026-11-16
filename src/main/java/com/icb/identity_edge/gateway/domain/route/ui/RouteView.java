@@ -5,7 +5,6 @@ import com.icb.identity_edge.gateway.domain.route.RouteService;
 import com.icb.identity_edge.gateway.domain.route.dto.RouteResponse;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -101,9 +100,14 @@ class RouteView extends VerticalLayout {
     }
 
     private void refresh() {
-        call("load routes", () -> grid.setItems(
-                Objects.requireNonNullElse(routeService.findAll().collectList().block(), List.of())),
-                () -> grid.setItems(List.of()));
+        call("load routes", () -> {
+            grid.setItems(
+                Objects.requireNonNullElse(routeService.findAll().collectList().block(), List.of()));
+            CrudUi.loadSucceeded(grid);
+        }, () -> {
+            grid.setItems(List.of());
+            CrudUi.loadFailed(grid, this::refresh);
+        });
         // setItems clears the selection.
         updateActionBar();
     }
@@ -117,15 +121,13 @@ class RouteView extends VerticalLayout {
     private void deleteSelected() {
         selectedRoute().ifPresent(route -> {
             String name = name(route);
-            var confirm = new ConfirmDialog("Delete route " + name + "?",
+            var confirm = CrudUi.confirmDialog("Delete route " + name + "?",
                     "The route and its filters and predicates will be deleted on the gateway.", "Delete",
                     event -> call("delete route", () -> {
                         routeService.delete(route.id()).block();
                         refresh();
                         showSuccess("Route " + name + " deleted");
                     }, () -> { }));
-            confirm.setConfirmButtonTheme("error primary");
-            confirm.setCancelable(true);
             confirm.open();
         });
     }
@@ -167,6 +169,7 @@ class RouteView extends VerticalLayout {
             call.run();
         } catch (RestClientException e) {
             log.warn("Failed to {}", action, e);
+            CrudUi.rememberError(grid, e);
             String detail = e instanceof RestClientResponseException response
                     ? " (HTTP " + response.getStatusCode().value() + ")"
                     : " (gateway not reachable)";

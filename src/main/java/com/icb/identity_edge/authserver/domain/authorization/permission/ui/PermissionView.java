@@ -8,7 +8,6 @@ import com.icb.identity_edge.base.ui.CrudUi;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
@@ -126,7 +125,13 @@ class PermissionView extends VerticalLayout {
     }
 
     private void refresh() {
-        call("load permissions", () -> grid.setItems(permissionService.findAll()), () -> grid.setItems(List.of()));
+        call("load permissions", () -> {
+            grid.setItems(permissionService.findAll());
+            CrudUi.loadSucceeded(grid);
+        }, () -> {
+            grid.setItems(List.of());
+            CrudUi.loadFailed(grid, this::refresh);
+        });
         // setItems clears the selection.
         updateActionBar();
         updateCount();
@@ -138,7 +143,7 @@ class PermissionView extends VerticalLayout {
     }
 
     private void delete(PermissionResponse permission) {
-        var confirm = new ConfirmDialog("Delete permission?",
+        var confirm = CrudUi.confirmDialog("Delete permission?",
                 "The permission of " + PermissionGrid.role(permission) + " will be deleted on the authorization "
                         + "server. The role can no longer call this resource.",
                 "Delete", event -> call("delete permission", () -> {
@@ -146,8 +151,6 @@ class PermissionView extends VerticalLayout {
                     refresh();
                     showSuccess("Permission deleted");
                 }, () -> { }));
-        confirm.setConfirmButtonTheme("error primary");
-        confirm.setCancelable(true);
         confirm.open();
     }
 
@@ -193,6 +196,7 @@ class PermissionView extends VerticalLayout {
             call.run();
         } catch (RestClientException e) {
             log.warn("Failed to {}", action, e);
+            CrudUi.rememberError(grid, e);
             String detail = e instanceof RestClientResponseException response
                     ? " (HTTP " + response.getStatusCode().value() + ")"
                     : " (authorization server not reachable)";

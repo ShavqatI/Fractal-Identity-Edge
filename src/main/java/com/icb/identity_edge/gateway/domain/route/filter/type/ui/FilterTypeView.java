@@ -5,7 +5,6 @@ import com.icb.identity_edge.gateway.domain.route.filter.type.dto.FilterTypeResp
 import com.icb.identity_edge.base.ui.CrudUi;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -101,9 +100,14 @@ class FilterTypeView extends VerticalLayout {
     }
 
     private void refresh() {
-        call("load filter types", () -> grid.setItems(
-                Objects.requireNonNullElse(service.findAll().collectList().block(), List.of())),
-                () -> grid.setItems(List.of()));
+        call("load filter types", () -> {
+            grid.setItems(
+                Objects.requireNonNullElse(service.findAll().collectList().block(), List.of()));
+            CrudUi.loadSucceeded(grid);
+        }, () -> {
+            grid.setItems(List.of());
+            CrudUi.loadFailed(grid, this::refresh);
+        });
         // setItems clears the selection.
         updateActionBar();
     }
@@ -117,15 +121,13 @@ class FilterTypeView extends VerticalLayout {
 
     private void deleteSelected() {
         selectedItem().ifPresent(item -> {
-            var confirm = new ConfirmDialog("Delete filter type " + item.name() + "?",
+            var confirm = CrudUi.confirmDialog("Delete filter type " + item.name() + "?",
                     "It will be deleted on the gateway.",
                     "Delete", event -> call("delete filter type", () -> {
                         service.delete(item.id()).block();
                         refresh();
                         showSuccess("Filter type " + item.name() + " deleted");
                     }, () -> { }));
-            confirm.setConfirmButtonTheme("error primary");
-            confirm.setCancelable(true);
             confirm.open();
         });
     }
@@ -162,6 +164,7 @@ class FilterTypeView extends VerticalLayout {
             call.run();
         } catch (RestClientException e) {
             log.warn("Failed to {}", action, e);
+            CrudUi.rememberError(grid, e);
             String detail = e instanceof RestClientResponseException response
                     ? " (HTTP " + response.getStatusCode().value() + ")"
                     : " (gateway not reachable)";

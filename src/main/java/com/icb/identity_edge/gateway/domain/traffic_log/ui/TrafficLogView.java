@@ -77,14 +77,17 @@ class TrafficLogView extends VerticalLayout {
     private void refresh() {
         try {
             grid.setItems(Objects.requireNonNullElse(trafficLogService.findAll().collectList().block(), List.of()));
+            CrudUi.loadSucceeded(grid);
         } catch (RestClientException e) {
             log.warn("Failed to load traffic log", e);
+            CrudUi.rememberError(grid, e);
             String detail = e instanceof RestClientResponseException response
                     ? " (HTTP " + response.getStatusCode().value() + ")"
                     : " (gateway not reachable)";
             Notification.show("Could not load traffic log" + detail, 5000, Notification.Position.BOTTOM_END)
                     .addThemeVariants(NotificationVariant.ERROR);
             grid.setItems(List.of());
+            CrudUi.loadFailed(grid, this::refresh);
         }
     }
 
