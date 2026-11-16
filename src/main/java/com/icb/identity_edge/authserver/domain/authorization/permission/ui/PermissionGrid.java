@@ -4,7 +4,6 @@ import com.icb.identity_edge.authserver.domain.authorization.permission.dto.Perm
 import com.icb.identity_edge.base.ui.CrudUi;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.grid.dataview.GridListDataView;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -33,8 +32,6 @@ class PermissionGrid extends Grid<PermissionResponse> {
     private int totalCount;
 
     PermissionGrid() {
-        addClassName("crud-grid");
-        addThemeVariants(GridVariant.NO_BORDER, GridVariant.ROW_STRIPES);
 
         addColumn(new ComponentRenderer<>(PermissionGrid::roleCell)).setHeader("Role")
                 .setSortable(true).setComparator(Comparator.comparing(PermissionGrid::role,

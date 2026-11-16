@@ -27,7 +27,6 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.RouterLink;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -65,9 +64,12 @@ public final class CrudUi {
         return shown == total ? total + " " + (total == 1 ? singular : plural) : shown + " of " + total;
     }
 
-    /** Puts {@code component} (usually the grid) on a card that fills the remaining height. */
-    public static Div gridCard(Component component) {
-        var card = new Div(component);
+    /**
+     * Puts {@code components} on a card that fills the remaining height: usually the toolbar on top and the grid
+     * below it, which takes the rest of the card.
+     */
+    public static Div gridCard(Component... components) {
+        var card = new Div(components);
         card.addClassNames("crud-card", "crud-grid-card");
         return card;
     }
@@ -105,7 +107,7 @@ public final class CrudUi {
 
     /**
      * Lays out a list page in the common design: the header (title, count badge, description), {@code actionBar} on a
-     * toolbar card and {@code grid} on a card filling the rest of the page. The count badge follows the grid's item
+     * the top of a card and {@code grid} below it, the card filling the rest of the page. The count badge follows the grid's item
      * count, e.g. "12 scopes", or "3 of 12" while a search hides some.
      */
     public static void listPage(VerticalLayout view, String title, String description, Component actionBar,
@@ -116,8 +118,8 @@ public final class CrudUi {
         view.addClassName("crud-view");
         styleToolbar(actionBar);
         styleGrid(grid);
-        var card = gridCard(grid);
-        view.add(pageHeader(title, count, description), actionBar, card);
+        var card = gridCard(actionBar, grid);
+        view.add(pageHeader(title, count, description), card);
         view.setFlexGrow(1, card);
     }
 
@@ -130,9 +132,9 @@ public final class CrudUi {
                         singular, plural)));
     }
 
-    /** Puts an action bar on a toolbar card; it wraps on narrow screens. */
+    /** Styles an action bar as the toolbar at the top of the grid card; it wraps on narrow screens. */
     public static void styleToolbar(Component actionBar) {
-        actionBar.getElement().getClassList().addAll(List.of("crud-card", "crud-toolbar"));
+        actionBar.getElement().getClassList().add("crud-toolbar");
         if (actionBar instanceof FlexLayout flex) {
             flex.setFlexWrap(FlexLayout.FlexWrap.WRAP);
         } else if (actionBar instanceof HorizontalLayout layout) {
@@ -140,10 +142,33 @@ public final class CrudUi {
         }
     }
 
-    /** Common grid look: no outer border (the card has one), striped rows, small uppercase headers. */
+    /**
+     * Common grid look: no outer border (the card has one), row hover and selection in the accent colour, small
+     * uppercase headers (styles.css), resizable columns and an empty-state panel built from the grid's empty-state
+     * text. Call it after the columns and the empty-state text are set.
+     */
     public static void styleGrid(Grid<?> grid) {
         grid.addClassName("crud-grid");
-        grid.addThemeVariants(GridVariant.NO_BORDER, GridVariant.ROW_STRIPES);
+        grid.addThemeVariants(GridVariant.NO_BORDER);
+        grid.getColumns().forEach(column -> column.setResizable(true));
+        grid.setEmptyStateComponent(emptyState(
+                Objects.requireNonNullElse(grid.getEmptyStateText(), "Nothing here yet")));
+    }
+
+    /** Empty-state panel of a grid: an icon, {@code text} (e.g. "No roles found") and a hint. */
+    public static Component emptyState(String text) {
+        var icon = new Div(VaadinIcon.INBOX.create());
+        icon.addClassName("crud-empty-icon");
+        var title = new Span(text);
+        title.addClassName("crud-empty-title");
+        var hint = new Span("Try a different search, reload, or add a new one with the button above.");
+        hint.addClassName("crud-empty-hint");
+
+        var panel = new VerticalLayout(icon, title, hint);
+        panel.addClassName("crud-empty");
+        panel.setAlignItems(FlexComponent.Alignment.CENTER);
+        panel.setSpacing(false);
+        return panel;
     }
 
     /** Shows a column's text in the secondary (grey, smaller) style, e.g. dates. */

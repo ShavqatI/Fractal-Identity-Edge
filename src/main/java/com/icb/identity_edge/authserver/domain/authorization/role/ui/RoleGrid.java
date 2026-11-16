@@ -6,7 +6,6 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.avatar.AvatarVariant;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.grid.dataview.GridListDataView;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -33,8 +32,6 @@ class RoleGrid extends Grid<RoleResponse> {
     private int totalCount;
 
     RoleGrid() {
-        addClassName("crud-grid");
-        addThemeVariants(GridVariant.NO_BORDER, GridVariant.ROW_STRIPES);
 
         addColumn(new ComponentRenderer<>(RoleGrid::codeCell)).setHeader("Code")
                 .setSortable(true).setComparator(Comparator.comparing(RoleResponse::code))

@@ -92,11 +92,11 @@ public abstract class ChildListView<T, Q> extends VerticalLayout implements HasU
         grid.addItemDoubleClickListener(event -> openForm(event.getItem()));
         CrudUi.styleGrid(grid);
         CrudUi.bindCount(grid, count, itemLabel(), itemsLabel().toLowerCase(Locale.ROOT));
-        var gridCard = CrudUi.gridCard(grid);
+        var gridCard = CrudUi.gridCard(actionBar, grid);
 
         addClassName("crud-view");
         setSizeFull();
-        add(header, actionBar, gridCard);
+        add(header, gridCard);
         setFlexGrow(1, gridCard);
         updateActionBar();
     }

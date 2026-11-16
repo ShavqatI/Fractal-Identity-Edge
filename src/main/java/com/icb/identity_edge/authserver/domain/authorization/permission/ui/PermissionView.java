@@ -76,11 +76,12 @@ class PermissionView extends VerticalLayout {
         grid.addSelectionListener(event -> updateActionBar());
         grid.addItemDoubleClickListener(event -> edit(event.getItem()));
 
-        var gridCard = CrudUi.gridCard(grid);
+        CrudUi.styleGrid(grid);
+        var gridCard = CrudUi.gridCard(createActionBar(), grid);
 
         setSizeFull();
         add(CrudUi.pageHeader("Permissions", count, "Permissions decide which role may call which resource "
-                + "(HTTP method and URL) through the authorization server."), createActionBar(), gridCard);
+                + "(HTTP method and URL) through the authorization server."), gridCard);
         setFlexGrow(1, gridCard);
         refresh();
     }
@@ -102,7 +103,7 @@ class PermissionView extends VerticalLayout {
 
         var spacer = new Div();
         var actionBar = new HorizontalLayout(addButton, editButton, deleteButton, spacer, search, refreshButton);
-        actionBar.addClassNames("crud-card", "crud-toolbar");
+        actionBar.addClassName("crud-toolbar");
         actionBar.setWidthFull();
         actionBar.setFlexGrow(1, spacer);
         actionBar.setDefaultVerticalComponentAlignment(Alignment.CENTER);
