@@ -1,17 +1,161 @@
 /* Add your styles here */
 
-.app-logo {
-    border-radius: min(40%, var(--vaadin-radius-m));
+/* ===== Sidebar: brand, menu search, labelled menu sections, user card ===== */
+
+vaadin-app-layout::part(drawer) {
+    border-inline-end: 1px solid var(--vaadin-border-color-secondary);
 }
 
-/* Sidebar collapse button, before the app logo and name. */
-.drawer-toggle {
-    margin: 0;
+.sidebar {
+    min-width: 16rem;
+}
+
+.sidebar-brand {
+    gap: 0.75rem;
+    padding: 1rem 0.75rem 0.75rem 1rem;
+}
+
+.app-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--aura-accent-color), color-mix(in srgb, var(--aura-accent-color) 50%, #7c3aed));
+    color: #fff;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--aura-accent-color) 35%, transparent);
+}
+
+.app-logo vaadin-icon {
+    width: 1.15rem;
+    height: 1.15rem;
 }
 
 .app-name {
     font-weight: var(--aura-font-weight-semibold);
-    font-size: var(--aura-font-size-l);
+    font-size: var(--aura-font-size-m);
+    line-height: 1.2;
+}
+
+.app-tagline {
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-xs);
+}
+
+/* Sidebar collapse button, after the app name. */
+.drawer-toggle {
+    margin: 0;
+    flex: none;
+    color: var(--vaadin-text-color-secondary);
+}
+
+.sidebar-search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.25rem 0.75rem 0.75rem;
+}
+
+/* "Ctrl K" hint inside the menu search. */
+.kbd-hint {
+    padding: 0.05rem 0.35rem;
+    border: 1px solid var(--vaadin-border-color-secondary);
+    border-radius: 4px;
+    color: var(--vaadin-text-color-secondary);
+    font-size: 0.7rem;
+    font-family: Consolas, "Cascadia Mono", monospace;
+    white-space: nowrap;
+}
+
+.sidebar-scroller {
+    width: 100%;
+    min-height: 0;
+}
+
+.sidebar-menu {
+    gap: 0.5rem;
+    padding: 0 0.5rem 0.75rem;
+    box-sizing: border-box;
+}
+
+.sidebar-section {
+    width: 100%;
+    --vaadin-side-nav-item-border-radius: 8px;
+    --vaadin-side-nav-label-font-size: var(--aura-font-size-xs);
+    --vaadin-side-nav-label-font-weight: var(--aura-font-weight-semibold);
+    --vaadin-side-nav-label-color: var(--vaadin-text-color-secondary);
+}
+
+/* Section label ("AUTHORIZATION SERVER"): small caps above its items. */
+.sidebar-section > [slot="label"] {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.sidebar-section + .sidebar-section {
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--vaadin-border-color-secondary);
+}
+
+.sidebar-section vaadin-side-nav-item > vaadin-icon {
+    color: var(--vaadin-text-color-secondary);
+}
+
+/* A group ("Access control", "OAuth 2.0", "Routing") only opens and closes; it has no page. */
+.sidebar-section vaadin-side-nav-item.sidebar-group::part(content) {
+    font-weight: var(--aura-font-weight-medium);
+}
+
+/* Items of a group: a thin guide line on the left. */
+.sidebar-section vaadin-side-nav-item.sidebar-group > vaadin-side-nav-item {
+    border-inline-start: 1px solid var(--vaadin-border-color-secondary);
+    margin-inline-start: 1.1rem;
+    --vaadin-side-nav-child-indent: 0.5rem;
+}
+
+/* The current page: tinted background, accent text and icon, and an accent bar on the left. */
+.sidebar-section vaadin-side-nav-item[current] {
+    --vaadin-side-nav-item-background: color-mix(in srgb, var(--aura-accent-color) 14%, transparent);
+    --vaadin-side-nav-item-text-color: var(--aura-accent-text-color);
+    --vaadin-side-nav-item-font-weight: var(--aura-font-weight-semibold);
+}
+
+.sidebar-section vaadin-side-nav-item[current] > vaadin-icon {
+    color: var(--aura-accent-text-color);
+}
+
+.sidebar-section vaadin-side-nav-item.sidebar-group > vaadin-side-nav-item[current] {
+    border-inline-start: 2px solid var(--aura-accent-color);
+}
+
+.sidebar-user {
+    gap: 0.6rem;
+    width: auto;
+    margin: 0.5rem 0.75rem 0.75rem;
+    padding: 0.5rem 0.25rem 0.5rem 0.6rem;
+    border: 1px solid var(--vaadin-border-color-secondary);
+    border-radius: var(--vaadin-radius-l, 12px);
+    background: var(--aura-surface-color-solid, var(--vaadin-background-container));
+    box-shadow: var(--aura-shadow-xs);
+}
+
+.sidebar-user-text {
+    min-width: 0;
+}
+
+.sidebar-user-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--aura-font-weight-semibold);
+    font-size: var(--aura-font-size-s);
+}
+
+.sidebar-user-detail {
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-xs);
 }
 
 /* Login page: service illustration as background, form on a card. */
@@ -348,17 +492,4 @@
 .count-link.count-link-empty:hover {
     color: var(--aura-accent-text-color);
     border-color: var(--aura-accent-color);
-}
-
-/* TODO: This is only for demo purposes. You can delete it. */
-vaadin-side-nav:has(vaadin-side-nav-item:only-child)::after {
-    display: block;
-    content: "More menu items will appear here when you add more views.";
-    font-size: var(--aura-font-size-s);
-    color: var(--vaadin-text-color-secondary);
-    box-sizing: border-box;
-    padding: 1em;
-    max-width: 14em;
-    min-width: 100%;
-    white-space: normal;
 }

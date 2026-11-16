@@ -2,18 +2,23 @@ package com.icb.identity_edge.base.ui;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Key;
-import com.vaadin.flow.component.Unit;
+import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.avatar.AvatarVariant;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.SvgIcon;
-import com.vaadin.flow.component.orderedlayout.*;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.Scroller;
+import com.vaadin.flow.component.orderedlayout.ScrollerVariant;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.component.textfield.Autocomplete;
@@ -24,54 +29,172 @@ import com.vaadin.flow.server.menu.MenuConfiguration;
 import com.vaadin.flow.server.menu.MenuEntry;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import jakarta.annotation.security.PermitAll;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
 
+/**
+ * The application shell: a sidebar with the brand, a menu search (Ctrl+K), the menu and the signed-in user.
+ * <p>
+ * The menu is built from the {@code @Menu} entries. Each top-level entry with nested entries (e.g. {@code gateway}
+ * with {@code gateway/routes}) becomes a labelled, collapsible section: its own page first as "Overview", then its
+ * entries, some of them collected into groups ({@link #GROUPS}, e.g. "Access control").
+ */
 @Layout
 @PermitAll
 public final class MainLayout extends AppLayout {
 
+    /** Menu section labels by top-level path; other sections use the menu title. */
+    private static final Map<String, String> SECTION_LABELS = Map.of(
+            "authorization-server", "Authorization server",
+            "gateway", "API gateway");
+
+    /** Menu groups inside a section: a label, an icon and the paths of the entries in it. */
+    private record Group(String label, VaadinIcon icon, List<String> paths) {
+    }
+
+    private static final List<Group> GROUPS = List.of(
+            new Group("Access control", VaadinIcon.USER_CHECK, List.of("authorization-server/users",
+                    "authorization-server/roles", "authorization-server/permissions", "authorization-server/resources")),
+            new Group("OAuth 2.0", VaadinIcon.KEY_O, List.of("authorization-server/clients",
+                    "authorization-server/scopes", "authorization-server/grant-types",
+                    "authorization-server/authentication-methods", "authorization-server/token-formats")),
+            new Group("Routing", VaadinIcon.ROAD_BRANCHES, List.of("gateway/routes", "gateway/filter-types",
+                    "gateway/predicate-types", "gateway/route-types")),
+            new Group("OAuth 2.0", VaadinIcon.KEY_O, List.of("gateway/clients", "gateway/scopes",
+                    "gateway/grant-types", "gateway/authentication-methods")));
+
     private final AuthenticationContext authenticationContext;
-    private final SideNav nav;
+    private final List<SideNav> navs = new ArrayList<>();
 
     MainLayout(AuthenticationContext authenticationContext) {
         this.authenticationContext = authenticationContext;
-        this.nav = createSideNav();
         setPrimarySection(Section.DRAWER);
-        addToDrawer(createApplicationHeader(), createMenuSearch(), createApplicationDrawer(), createUserMenu());
+
+        var menu = new VerticalLayout();
+        menu.addClassName("sidebar-menu");
+        menu.setPadding(false);
+        menu.setSpacing(false);
+        createSideNavs().forEach(nav -> {
+            navs.add(nav);
+            menu.add(nav);
+        });
+        var scroller = new Scroller(menu);
+        scroller.addThemeVariants(ScrollerVariant.OVERFLOW_INDICATORS);
+        scroller.addClassName("sidebar-scroller");
+
+        var sidebar = new VerticalLayout(createApplicationHeader(), createMenuSearch(), scroller, createUserMenu());
+        sidebar.addClassName("sidebar");
+        sidebar.setPadding(false);
+        sidebar.setSpacing(false);
+        sidebar.setSizeFull();
+        sidebar.setFlexGrow(1, scroller);
+        addToDrawer(sidebar);
     }
 
-    /** Search box above the menu; filters the menu items by title as the user types. */
+    /** Logo, application name and the button that collapses the sidebar. */
+    private Component createApplicationHeader() {
+        var logo = new Div(VaadinIcon.SHIELD.create());
+        logo.addClassName("app-logo");
+
+        var name = new Span("Identity Edge");
+        name.addClassName("app-name");
+        var tagline = new Span("Admin console");
+        tagline.addClassName("app-tagline");
+        var text = new VerticalLayout(name, tagline);
+        text.setPadding(false);
+        text.setSpacing(false);
+
+        // Collapses the sidebar. While it is collapsed, the toggle in the page title (ViewTitle) reopens it.
+        var drawerToggle = new DrawerToggle();
+        drawerToggle.addClassName("drawer-toggle");
+
+        var header = new HorizontalLayout(logo, text, drawerToggle);
+        header.addClassName("sidebar-brand");
+        header.setAlignItems(FlexComponent.Alignment.CENTER);
+        header.setWidthFull();
+        header.expand(text);
+        return header;
+    }
+
+    /** Search box above the menu (Ctrl+K focuses it); filters the menu items by title as the user types. */
     private Component createMenuSearch() {
         var search = new TextField();
         search.setPlaceholder("Search menu");
         search.setPrefixComponent(VaadinIcon.SEARCH.create());
+        var shortcut = new Span("Ctrl K");
+        shortcut.addClassName("kbd-hint");
+        search.setSuffixComponent(shortcut);
         search.setClearButtonVisible(true);
         search.setValueChangeMode(ValueChangeMode.EAGER);
         search.setWidthFull();
+        search.setAriaLabel("Search menu");
         // Keeps the browser from autofilling the logged-in username here, which would filter the menu.
         search.setAutocomplete(Autocomplete.OFF);
-        search.addValueChangeListener(event -> filterMenu(event.getValue()));
+        search.addValueChangeListener(event -> {
+            shortcut.setVisible(event.getValue().isEmpty());
+            filterMenu(event.getValue());
+        });
         search.addKeyDownListener(Key.ESCAPE, event -> search.clear());
+        search.addFocusShortcut(Key.KEY_K, KeyModifier.CONTROL);
 
-        var wrapper = new HorizontalLayout(search);
-        wrapper.setWidthFull();
-        wrapper.setPadding(true);
+        var wrapper = new Div(search);
+        wrapper.addClassName("sidebar-search");
         return wrapper;
+    }
+
+    /** The signed-in user on a card at the bottom of the sidebar, with a sign-out button. */
+    private Component createUserMenu() {
+        String username = authenticationContext.getPrincipalName().orElse("");
+        var avatar = new Avatar(username);
+        avatar.addThemeVariants(AvatarVariant.SMALL);
+        avatar.setColorIndex(Math.floorMod(username.hashCode(), 7));
+
+        var name = new Span(username);
+        name.addClassName("sidebar-user-name");
+        var detail = new Span("Signed in with SSO");
+        detail.addClassName("sidebar-user-detail");
+        var text = new VerticalLayout(name, detail);
+        text.setPadding(false);
+        text.setSpacing(false);
+        text.addClassName("sidebar-user-text");
+
+        var logout = new Button(new Icon(VaadinIcon.SIGN_OUT), event -> authenticationContext.logout());
+        logout.addThemeVariants(ButtonVariant.TERTIARY);
+        logout.setTooltipText("Sign out");
+        logout.setAriaLabel("Sign out");
+
+        var userMenu = new HorizontalLayout(avatar, text, logout);
+        userMenu.addClassName("sidebar-user");
+        userMenu.setAlignItems(FlexComponent.Alignment.CENTER);
+        userMenu.expand(text);
+        return userMenu;
     }
 
     /**
      * Shows only the menu items whose title contains {@code text} (ignoring case). An item stays visible when one of
-     * its submenu items matches (and is expanded to show it); all submenu items of a matching item stay visible.
-     * Blank text shows the whole menu.
+     * its submenu items matches (and is expanded to show it); all items of a matching section or group stay visible.
+     * A section with no visible item is hidden. Blank text shows the whole menu.
      */
     private void filterMenu(String text) {
         String query = text.strip().toLowerCase(Locale.ROOT);
-        nav.getItems().forEach(item -> filterItem(item, query, false));
+        for (SideNav nav : navs) {
+            boolean sectionMatches = !query.isEmpty()
+                    && Objects.requireNonNullElse(nav.getLabel(), "").toLowerCase(Locale.ROOT).contains(query);
+            boolean anyMatches = false;
+            for (SideNavItem item : nav.getItems()) {
+                anyMatches |= filterItem(item, query, sectionMatches);
+            }
+            nav.setVisible(query.isEmpty() || sectionMatches || anyMatches);
+            if (!query.isEmpty() && (sectionMatches || anyMatches)) {
+                nav.setExpanded(true);
+            }
+        }
     }
 
     /** Applies the filter to {@code item} and its submenu; returns whether it or a submenu item matches. */
@@ -89,91 +212,100 @@ public final class MainLayout extends AppLayout {
         return selfMatches || childMatches;
     }
 
-    /** Logged-in user's name and a logout button (logout also ends the identity-edge session). */
-    private Component createUserMenu() {
-        var username = new Span(authenticationContext.getPrincipalName().orElse(""));
-        var logout = new Button("Logout", new Icon(VaadinIcon.SIGN_OUT), event -> authenticationContext.logout());
-        logout.addThemeVariants(ButtonVariant.TERTIARY);
-
-        var userMenu = new HorizontalLayout(username, logout);
-        userMenu.setAlignItems(FlexComponent.Alignment.CENTER);
-        userMenu.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-        userMenu.setWidthFull();
-        userMenu.setPadding(true);
-        return userMenu;
-    }
-
-    private Component createApplicationHeader() {
-        // TODO Replace with real application logo and name
-        var appLogo = new Avatar("My Application");
-        appLogo.addClassName("app-logo");
-        appLogo.addThemeVariants(AvatarVariant.AURA_FILLED, AvatarVariant.XSMALL);
-
-        var appName = new Span("My Application");
-        appName.addClassName("app-name");
-
-        // Collapses the sidebar. While it is collapsed, the toggle in the page title (ViewTitle) reopens it.
-        var drawerToggle = new DrawerToggle();
-        drawerToggle.addClassName("drawer-toggle");
-
-        var header = new HorizontalLayout(drawerToggle, appLogo, appName);
-        header.setAlignItems(FlexComponent.Alignment.CENTER);
-        header.setPadding(true);
-        return header;
-    }
-
-    private Component createApplicationDrawer() {
-        var scroller = new Scroller(nav);
-        scroller.addThemeVariants(ScrollerVariant.OVERFLOW_INDICATORS);
-        return scroller;
-    }
-
     /**
-     * Builds the side navigation from the {@code @Menu} entries. An entry whose route is nested
-     * under another entry's route (e.g. {@code gateway/routes} under {@code gateway}) is shown
-     * as a submenu item of that entry.
+     * One side navigation per section. Entries are attached to the closest entry whose path is a prefix of theirs;
+     * a top-level entry with nested entries is a section, other top-level entries go to an unlabelled first list.
      */
-    private SideNav createSideNav() {
-        var nav = new SideNav();
-        nav.setMinWidth(200, Unit.PIXELS);
+    private static List<SideNav> createSideNavs() {
+        var entries = new LinkedHashMap<String, MenuEntry>();
+        MenuConfiguration.getMenuEntries().forEach(entry -> entries.put(normalizePath(entry.path()), entry));
 
-        var items = new LinkedHashMap<String, SideNavItem>();
-        MenuConfiguration.getMenuEntries()
-                .forEach(entry -> items.put(normalizePath(entry.path()), createSideNavItem(entry)));
+        var children = new LinkedHashMap<String, List<String>>();
+        var topLevel = new ArrayList<String>();
+        entries.keySet().forEach(path -> {
+            String parent = parentPath(path, entries.keySet());
+            if (parent == null) {
+                topLevel.add(path);
+            } else {
+                children.computeIfAbsent(parent, key -> new ArrayList<>()).add(path);
+            }
+        });
 
-        items.forEach((path, item) -> findParentPath(path, items.keySet())
-                .map(items::get)
-                .ifPresentOrElse(parent -> parent.addItem(item), () -> nav.addItem(item)));
-        return nav;
+        var navs = new ArrayList<SideNav>();
+        var general = new SideNav();
+        for (String path : topLevel) {
+            List<String> sectionPaths = children.getOrDefault(path, List.of());
+            if (sectionPaths.isEmpty()) {
+                general.addItem(createItem(entries.get(path), entries.get(path).title(), children, entries));
+                continue;
+            }
+            var section = new SideNav(SECTION_LABELS.getOrDefault(path, entries.get(path).title()));
+            section.setCollapsible(true);
+            section.addClassName("sidebar-section");
+            section.addItem(createItem(entries.get(path), "Overview", Map.of(), entries));
+            addSectionItems(section, sectionPaths, children, entries);
+            navs.add(section);
+        }
+        if (!general.getItems().isEmpty()) {
+            general.addClassName("sidebar-section");
+            navs.addFirst(general);
+        }
+        return navs;
+    }
+
+    /** Adds the entries of a section: first the groups that have entries here, then the ungrouped entries. */
+    private static void addSectionItems(SideNav section, List<String> paths, Map<String, List<String>> children,
+                                        Map<String, MenuEntry> entries) {
+        var grouped = new ArrayList<String>();
+        for (Group group : GROUPS) {
+            List<String> members = paths.stream().filter(group.paths()::contains).toList();
+            if (members.isEmpty()) {
+                continue;
+            }
+            var groupItem = new SideNavItem(group.label());
+            groupItem.setPrefixComponent(group.icon().create());
+            groupItem.addClassName("sidebar-group");
+            members.forEach(path -> groupItem.addItem(
+                    createItem(entries.get(path), entries.get(path).title(), children, entries)));
+            groupItem.setExpanded(true);
+            section.addItem(groupItem);
+            grouped.addAll(members);
+        }
+        paths.stream().filter(path -> !grouped.contains(path)).forEach(path ->
+                section.addItem(createItem(entries.get(path), entries.get(path).title(), children, entries)));
+    }
+
+    /** A menu item for {@code entry}, with the items of its nested entries below it. */
+    private static SideNavItem createItem(MenuEntry entry, String label, Map<String, List<String>> children,
+                                          Map<String, MenuEntry> entries) {
+        var item = entry.icon() == null
+                ? new SideNavItem(label, entry.menuClass())
+                : new SideNavItem(label, entry.menuClass(), icon(entry.icon()));
+        children.getOrDefault(normalizePath(entry.path()), List.of()).forEach(child ->
+                item.addItem(createItem(entries.get(child), entries.get(child).title(), children, entries)));
+        return item;
+    }
+
+    private static Component icon(String icon) {
+        return icon.contains(".svg") ? new SvgIcon(icon) : new Icon(icon);
     }
 
     private static String normalizePath(String path) {
         return path.replaceAll("^/+|/+$", "");
     }
 
-    private static Optional<String> findParentPath(String path, Set<String> paths) {
+    /** The closest path in {@code paths} that {@code path} is nested under, or {@code null}. */
+    private static @Nullable String parentPath(String path, Iterable<String> paths) {
+        var candidates = new ArrayList<String>();
+        paths.forEach(candidates::add);
         var candidate = path;
         int slash;
         while ((slash = candidate.lastIndexOf('/')) > 0) {
             candidate = candidate.substring(0, slash);
-            if (paths.contains(candidate)) {
-                return Optional.of(candidate);
+            if (candidates.contains(candidate)) {
+                return candidate;
             }
         }
-        return Optional.empty();
-    }
-
-    private SideNavItem createSideNavItem(MenuEntry menuEntry) {
-        if (menuEntry.icon() != null) {
-            Component icon = null;
-            if (menuEntry.icon().contains(".svg")) {
-                icon = new SvgIcon(menuEntry.icon());
-            } else {
-                icon = new Icon(menuEntry.icon());
-            }
-            return new SideNavItem(menuEntry.title(), menuEntry.menuClass(), icon);
-        } else {
-            return new SideNavItem(menuEntry.title(), menuEntry.menuClass());
-        }
+        return null;
     }
 }
