@@ -887,8 +887,13 @@ vaadin-dialog.crud-dialog :is(vaadin-text-field, vaadin-password-field, vaadin-t
     border-color: var(--aura-accent-color);
 }
 
+/* The sidebar stays docked next to the page on every screen size (it never slides over it), so its own toggle
+   (collapse to the rail / expand) is the only one needed. */
+vaadin-app-layout {
+    --vaadin-app-layout-drawer-overlay: false;
+}
+
 /* ===== Collapsed sidebar: a narrow rail with the logo, the toggle, the page icons and the avatar ===== */
-/* Only on wide screens; on small screens the sidebar slides over the page instead. */
 
 vaadin-app-layout.sidebar-collapsed:not([overlay]) {
     --vaadin-app-layout-drawer-width: 4.25rem;

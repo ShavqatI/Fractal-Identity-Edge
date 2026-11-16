@@ -2,13 +2,3 @@
     font-size: var(--aura-font-size-l);
     font-weight: var(--aura-font-weight-semibold);
 }
-
-.view-title vaadin-drawer-toggle {
-    margin: 0;
-}
-
-/* The sidebar has its own toggle (before the app name) while it is open; the page title's toggle is only needed
-   to reopen the sidebar once it is closed. */
-vaadin-app-layout[drawer-opened] .view-title vaadin-drawer-toggle {
-    display: none;
-}

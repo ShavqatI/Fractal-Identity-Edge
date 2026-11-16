@@ -108,15 +108,11 @@ public final class MainLayout extends AppLayout {
     }
 
     /**
-     * The sidebar toggle: on a wide screen it collapses the sidebar to an icon rail (or expands it again); on a small
-     * screen, where the sidebar slides over the page, it closes it (the toggle in the page header opens it).
+     * The sidebar toggle: collapses the sidebar to an icon rail, or expands it again. It is the only toggle: the
+     * sidebar never slides over the page, also not on small screens (styles.css).
      */
     private void toggleSidebar() {
-        if (isOverlay()) {
-            setDrawerOpened(false);
-        } else {
-            setCollapsed(!collapsed);
-        }
+        setCollapsed(!collapsed);
     }
 
     /**

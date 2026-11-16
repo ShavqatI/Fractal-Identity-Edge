@@ -4,7 +4,6 @@ import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.ComponentUtil;
-import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -59,9 +58,6 @@ public final class CrudUi {
         var icon = new Div(new Icon(Objects.requireNonNullElse(MainLayout.menuIcon(path), "vaadin:list")));
         icon.addClassName("crud-header-icon");
 
-        // Reopens the sidebar while it is closed (hidden by view-title.css while it is open).
-        var drawerToggle = new DrawerToggle();
-
         var heading = new H1(title);
         count.addClassName("crud-count");
         var titleRow = new HorizontalLayout(heading, count);
@@ -76,7 +72,7 @@ public final class CrudUi {
         textColumn.setPadding(false);
         textColumn.setSpacing(false);
 
-        var header = new HorizontalLayout(drawerToggle, icon, textColumn);
+        var header = new HorizontalLayout(icon, textColumn);
         header.addClassNames("crud-header", "view-title");
         header.setWidthFull();
         header.setAlignItems(FlexComponent.Alignment.CENTER);
