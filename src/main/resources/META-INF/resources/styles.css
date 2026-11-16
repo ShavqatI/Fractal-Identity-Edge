@@ -1034,3 +1034,107 @@ vaadin-grid-cell-content:hover .crud-copy,
     width: 0.95rem;
     height: 0.95rem;
 }
+
+/* ===== Column filter (GridFilter): Filter button + panel, and the bar of active filters above the grid ===== */
+
+.crud-filter-anchor {
+    display: contents;
+}
+
+.crud-filter-badge {
+    min-width: 1.15rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: var(--aura-accent-color);
+    color: var(--aura-accent-contrast-color, #fff);
+    font-size: 0.7rem;
+    font-weight: var(--aura-font-weight-semibold);
+    line-height: 1.15rem;
+    text-align: center;
+}
+
+.crud-filter-button.crud-filter-active {
+    color: var(--aura-accent-text-color);
+    border-color: color-mix(in srgb, var(--aura-accent-color) 40%, transparent);
+}
+
+.crud-filter-panel {
+    gap: 0.5rem;
+}
+
+.crud-filter-title {
+    font-weight: var(--aura-font-weight-semibold);
+}
+
+.crud-filter-fields {
+    gap: 0.25rem;
+    max-height: min(60vh, 32rem);
+    overflow-y: auto;
+}
+
+.crud-filter-range {
+    width: 100%;
+    padding-top: 0.25rem;
+}
+
+.crud-filter-range-label {
+    color: var(--vaadin-input-field-label-color, var(--vaadin-text-color-secondary));
+    font-size: var(--aura-font-size-s);
+    font-weight: var(--aura-font-weight-medium);
+    padding-bottom: 0.2rem;
+}
+
+.crud-filter-range vaadin-number-field,
+.crud-filter-range vaadin-date-picker {
+    min-width: 0;
+    flex: 1 1 0;
+}
+
+/* Bar of active filters, between the toolbar and the grid. */
+.crud-filter-bar {
+    flex: none;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    box-sizing: border-box;
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid var(--vaadin-border-color-secondary);
+    background: color-mix(in srgb, var(--aura-accent-color) 5%, transparent);
+}
+
+.crud-filter-bar-label {
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-xs);
+    font-weight: var(--aura-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-inline-end: 0.25rem;
+}
+
+.crud-filter-chip {
+    padding: 0.1rem 0.1rem 0.1rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--aura-accent-color) 30%, transparent);
+    background: var(--aura-surface-color-solid, var(--vaadin-background-container));
+    color: var(--aura-accent-text-color);
+    font-size: var(--aura-font-size-xs);
+    font-weight: var(--aura-font-weight-medium);
+    max-width: 100%;
+}
+
+.crud-filter-chip > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.crud-filter-chip vaadin-button {
+    --vaadin-button-height: 1.4rem;
+    min-width: 1.4rem;
+    padding: 0;
+    border-radius: 999px;
+}
+
+.crud-filter-bar-clear {
+    --vaadin-button-height: 1.6rem;
+    font-size: var(--aura-font-size-xs);
+}

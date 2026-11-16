@@ -27,6 +27,7 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.ItemCountChangeEvent;
 import com.vaadin.flow.data.provider.ListDataProvider;
 import com.vaadin.flow.data.value.HasValueChangeMode;
@@ -129,7 +130,14 @@ public final class CrudUi {
      * below it, which takes the rest of the card.
      */
     public static Div gridCard(Component... components) {
-        var card = new Div(components);
+        var card = new Div();
+        for (Component component : components) {
+            // The column filter's bar of active filters sits right above its grid.
+            if (ComponentUtil.getData(component, GridFilter.class) instanceof GridFilter<?> filter) {
+                card.add(filter.bar());
+            }
+            card.add(component);
+        }
         card.addClassNames("crud-card", "crud-grid-card");
         return card;
     }
@@ -208,7 +216,20 @@ public final class CrudUi {
         } else if (actionBar instanceof HorizontalLayout layout) {
             layout.setWrap(true);
             groupRowActions(layout, grid);
+            addColumnFilter(layout, grid);
         }
+    }
+
+    /**
+     * Adds the column filter ({@link GridFilter}) for {@code grid}: its Filter button right before the toolbar's
+     * search box (or at the end), its bar of active filters above the grid ({@link #gridCard}).
+     */
+    private static <T> void addColumnFilter(HorizontalLayout toolbar, Grid<T> grid) {
+        var filter = new GridFilter<>(grid);
+        ComponentUtil.setData(grid, GridFilter.class, filter);
+        toolbar.getChildren().filter(TextField.class::isInstance).findFirst().ifPresentOrElse(
+                search -> toolbar.addComponentAtIndex(toolbar.indexOf(search), filter.button()),
+                () -> toolbar.add(filter.button()));
     }
 
     /**
@@ -288,6 +309,9 @@ public final class CrudUi {
         ComponentUtil.setData(grid, LAST_ERROR, null);
         if (ComponentUtil.getData(grid, EMPTY_STATE) instanceof Component empty) {
             grid.setEmptyStateComponent(empty);
+        }
+        if (ComponentUtil.getData(grid, GridFilter.class) instanceof GridFilter<?> filter) {
+            filter.refresh();
         }
         updateCount(grid);
     }
