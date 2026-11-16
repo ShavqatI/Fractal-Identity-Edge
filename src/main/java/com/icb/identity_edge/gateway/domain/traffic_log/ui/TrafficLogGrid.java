@@ -28,8 +28,6 @@ class TrafficLogGrid extends Grid<TrafficLogResponse> {
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM);
 
     private String searchText = "";
-    private @Nullable String methodFilter;
-    private @Nullable Duration period;
 
     TrafficLogGrid() {
         var time = addColumn(log -> format(log.requestTimestamp())).setHeader("Time").setPartNameGenerator(row -> "secondary-cell").setSortable(true)
@@ -64,26 +62,7 @@ class TrafficLogGrid extends Grid<TrafficLogResponse> {
         getListDataView().refreshAll();
     }
 
-    /** Shows only entries with HTTP {@code method}; {@code null} shows all methods. */
-    void filterMethod(@Nullable String method) {
-        methodFilter = method;
-        getListDataView().refreshAll();
-    }
-
-    /** Shows only entries from the last {@code period}; {@code null} shows all times. */
-    void filterPeriod(@Nullable Duration period) {
-        this.period = period;
-        getListDataView().refreshAll();
-    }
-
     private boolean matches(TrafficLogResponse log) {
-        if (methodFilter != null && !methodFilter.equalsIgnoreCase(text(log.method()))) {
-            return false;
-        }
-        if (period != null && (log.requestTimestamp() == null
-                || log.requestTimestamp().isBefore(LocalDateTime.now().minus(period)))) {
-            return false;
-        }
         return searchText.isEmpty()
                 || String.join(" ", text(log.method()), text(log.uri()), text(log.username()), text(log.host()))
                         .toLowerCase(Locale.ROOT).contains(searchText);
