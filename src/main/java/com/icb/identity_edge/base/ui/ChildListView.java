@@ -83,7 +83,7 @@ public abstract class ChildListView<T, Q> extends VerticalLayout implements HasU
         actionBar.setWidthFull();
         actionBar.setFlexGrow(1, spacer);
         actionBar.setDefaultVerticalComponentAlignment(Alignment.CENTER);
-        CrudUi.styleToolbar(actionBar);
+        CrudUi.styleToolbar(actionBar, grid);
 
         grid.setSizeFull();
         grid.setSelectionMode(Grid.SelectionMode.SINGLE);

@@ -7,6 +7,7 @@ import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -31,6 +32,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -163,7 +165,7 @@ public final class CrudUi {
         bindCount(grid, count, singular, plural);
 
         view.addClassName("crud-view");
-        styleToolbar(actionBar);
+        styleToolbar(actionBar, grid);
         styleGrid(grid);
         var card = gridCard(actionBar, grid);
         view.add(pageHeader(view.getClass(), title, count, description), card);
@@ -180,13 +182,51 @@ public final class CrudUi {
     }
 
     /** Styles an action bar as the toolbar at the top of the grid card; it wraps on narrow screens. */
-    public static void styleToolbar(Component actionBar) {
+    public static <T> void styleToolbar(Component actionBar, Grid<T> grid) {
         actionBar.getElement().getClassList().add("crud-toolbar");
         if (actionBar instanceof FlexLayout flex) {
             flex.setFlexWrap(FlexLayout.FlexWrap.WRAP);
         } else if (actionBar instanceof HorizontalLayout layout) {
             layout.setWrap(true);
+            groupRowActions(layout, grid);
         }
+    }
+
+    /**
+     * Moves the row actions of a toolbar (its buttons with text, other than the primary Add button) onto one segment,
+     * led by a hint that reads "Select a row" until a row is selected and "1 selected" after; the segment is tinted
+     * while a row is selected. Icon-only buttons (Reload) stay where they are.
+     */
+    private static <T> void groupRowActions(HorizontalLayout toolbar, Grid<T> grid) {
+        List<Button> rowActions = toolbar.getChildren()
+                .filter(Button.class::isInstance)
+                .map(Button.class::cast)
+                .filter(button -> !button.getText().isBlank()
+                        && !button.getThemeNames().contains(ButtonVariant.PRIMARY.getVariantName()))
+                .toList();
+        if (rowActions.isEmpty()) {
+            return;
+        }
+        int position = toolbar.indexOf(rowActions.getFirst());
+        var hint = new Span();
+        hint.addClassName("crud-toolbar-hint");
+        var segment = new HorizontalLayout(hint);
+        segment.addClassName("crud-toolbar-actions");
+        segment.setAlignItems(FlexComponent.Alignment.CENTER);
+        segment.setSpacing(false);
+        rowActions.forEach(button -> {
+            button.addThemeVariants(ButtonVariant.TERTIARY);
+            segment.add(button);
+        });
+        toolbar.addComponentAtIndex(position, segment);
+
+        Runnable update = () -> {
+            boolean selected = !grid.getSelectedItems().isEmpty();
+            hint.setText(selected ? grid.getSelectedItems().size() + " selected" : "Select a row");
+            segment.setClassName("crud-toolbar-actions-active", selected);
+        };
+        grid.addSelectionListener(event -> update.run());
+        update.run();
     }
 
     /**

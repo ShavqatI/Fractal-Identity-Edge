@@ -158,35 +158,175 @@ vaadin-app-layout::part(drawer) {
     font-size: var(--aura-font-size-xs);
 }
 
-/* Login page: service illustration as background, form on a card. */
+/* Login page: service illustration as background; a split panel with the brand (left) and the form (right). */
 .login-view {
     background-color: #0a1a33;
     background-image: url("images/login-background.svg");
     background-size: cover;
     background-position: center;
+    padding: 1rem;
+    box-sizing: border-box;
 }
 
-.login-card {
-    background: rgba(255, 255, 255, 0.94);
-    border-radius: 16px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
-    padding: 1.5rem 1.5rem 0.5rem;
-    gap: 0;
+.login-shell {
+    width: min(60rem, 100%);
+    min-height: 32rem;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(8, 22, 45, 0.45);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+/* Left: brand on the frosted illustration. */
+.login-brand {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 3rem;
+    gap: 0.75rem;
+    color: #fff;
+}
+
+.login-logo {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 14px;
+    margin-bottom: 0.5rem;
+}
+
+.login-logo vaadin-icon {
+    width: 1.5rem;
+    height: 1.5rem;
 }
 
 .login-title {
     margin: 0;
-    color: #0f2f5c;
-    font-size: var(--aura-font-size-xl, 1.75rem);
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
 }
 
 .login-subtitle {
-    color: #4a5b73;
-    font-size: var(--aura-font-size-s, 0.875rem);
+    max-width: 24rem;
+    color: rgba(225, 236, 255, 0.8);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.login-features {
+    margin-top: 1.75rem;
+    gap: 1rem;
+}
+
+.login-feature {
+    gap: 0.85rem;
+}
+
+.login-feature-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+    border: 1px solid rgba(159, 210, 255, 0.25);
+    background: rgba(63, 169, 255, 0.14);
+    color: #9fd2ff;
+}
+
+.login-feature-icon vaadin-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.login-feature-title {
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.login-feature-text {
+    color: rgba(225, 236, 255, 0.7);
+    font-size: 0.8rem;
+}
+
+/* Right: the form on a white card. */
+.login-card {
+    flex: 0 0 24rem;
+    padding: 2.5rem 2.25rem 2rem;
+    gap: 0.25rem;
+    background: #fff;
+    color: #1a2433;
+    color-scheme: light;
+}
+
+.login-form-heading {
+    margin: 0;
+    color: #0f2f5c;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.login-form-hint {
+    color: #5a6b83;
+    font-size: 0.875rem;
 }
 
 .login-card vaadin-login-form {
-    color: #1a2433;
+    width: 100%;
+    --vaadin-login-form-padding: 0px;
+    --vaadin-login-form-background: transparent;
+    --vaadin-login-form-width: 100%;
+    margin-top: 0.75rem;
+}
+
+/* The heading above already says what this is. */
+.login-card vaadin-login-form::part(form-title) {
+    display: none;
+}
+
+.login-card vaadin-login-form [slot="submit"] {
+    width: 100%;
+}
+
+.login-note {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    gap: 0.4rem;
+    color: #7a8aa0;
+    font-size: 0.75rem;
+}
+
+.login-note vaadin-icon {
+    width: 0.8rem;
+    height: 0.8rem;
+}
+
+/* Narrow screens: brand on top (without the feature list), form below. */
+@media (max-width: 48rem) {
+    .login-shell {
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .login-brand {
+        padding: 1.75rem 1.75rem 1.25rem;
+    }
+
+    .login-features {
+        display: none;
+    }
+
+    .login-card {
+        flex: none;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 1.75rem;
+    }
 }
 
 /* Home (index) page: its own service illustration as background, text on a card. */
@@ -339,6 +479,47 @@ vaadin-app-layout::part(drawer) {
     padding: 0.625rem 0.875rem;
     border-bottom: 1px solid var(--vaadin-border-color-secondary);
     background: color-mix(in srgb, var(--vaadin-background-container) 45%, transparent);
+}
+
+/* Row actions (Edit, Delete...) on one segment, led by "Select a row" / "1 selected"; tinted while a row is selected. */
+.crud-toolbar-actions {
+    flex: none;
+    gap: 0;
+    padding: 0.125rem 0.125rem 0.125rem 0.75rem;
+    border: 1px solid var(--vaadin-border-color-secondary);
+    border-radius: 999px;
+    background: var(--aura-surface-color-solid, var(--vaadin-background-container));
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.crud-toolbar-actions.crud-toolbar-actions-active {
+    border-color: color-mix(in srgb, var(--aura-accent-color) 35%, transparent);
+    background: color-mix(in srgb, var(--aura-accent-color) 8%, var(--aura-surface-color-solid, transparent));
+}
+
+.crud-toolbar-hint {
+    padding-inline-end: 0.5rem;
+    margin-inline-end: 0.25rem;
+    border-inline-end: 1px solid var(--vaadin-border-color-secondary);
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-xs);
+    font-weight: var(--aura-font-weight-medium);
+    white-space: nowrap;
+}
+
+.crud-toolbar-actions-active .crud-toolbar-hint {
+    color: var(--aura-accent-text-color);
+}
+
+.crud-toolbar-actions vaadin-button {
+    border-radius: 999px;
+}
+
+/* Search grows into the free space, up to a comfortable width. */
+.crud-toolbar vaadin-text-field {
+    min-width: 12rem;
+    max-width: 24rem;
+    flex: 0 1 22rem;
 }
 
 /* The card holding the toolbar and the grid; fills the rest of the page. */

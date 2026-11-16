@@ -73,7 +73,9 @@ class RoleView extends VerticalLayout {
         grid.addItemDoubleClickListener(event -> edit(event.getItem()));
 
         CrudUi.styleGrid(grid);
-        var gridCard = CrudUi.gridCard(createActionBar(), grid);
+        var actionBar = createActionBar();
+        CrudUi.styleToolbar(actionBar, grid);
+        var gridCard = CrudUi.gridCard(actionBar, grid);
 
         setSizeFull();
         add(CrudUi.pageHeader(getClass(), "Roles", count, "Roles group permissions on the authorization server. "
@@ -97,11 +99,9 @@ class RoleView extends VerticalLayout {
 
         var spacer = new Div();
         var actionBar = new HorizontalLayout(addButton, editButton, deleteButton, spacer, search, refreshButton);
-        actionBar.addClassName("crud-toolbar");
         actionBar.setWidthFull();
         actionBar.setFlexGrow(1, spacer);
         actionBar.setDefaultVerticalComponentAlignment(Alignment.CENTER);
-        actionBar.setWrap(true);
         return actionBar;
     }
 
