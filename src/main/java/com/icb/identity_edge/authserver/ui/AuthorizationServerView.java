@@ -22,6 +22,7 @@ import com.icb.identity_edge.authserver.domain.resource.ResourceService;
 import com.icb.identity_edge.authserver.domain.resource.dto.ResourceResponse;
 import com.icb.identity_edge.base.ui.DashboardUi;
 import com.icb.identity_edge.base.ui.DashboardUi.Loaded;
+import com.icb.identity_edge.base.ui.DashboardUi.Segment;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -127,8 +128,6 @@ class AuthorizationServerView extends VerticalLayout implements BeforeEnterObser
                         origins),
                 this::render));
 
-        long lockedUsers = count(users, user -> !user.accountNonLocked());
-        long disabledUsers = count(users, user -> !user.enabled());
         Set<Long> rolesWithPermissions = permissions.items().stream()
                 .filter(permission -> permission.role() != null)
                 .map(permission -> permission.role().id()).collect(Collectors.toSet());
@@ -136,40 +135,74 @@ class AuthorizationServerView extends VerticalLayout implements BeforeEnterObser
                 .filter(permission -> permission.resource() != null)
                 .map(permission -> permission.resource().id()).collect(Collectors.toSet());
 
-        var tiles = new Div(
-                DashboardUi.tile(VaadinIcon.USERS, "Users", users,
-                        lockedUsers + " locked · " + disabledUsers + " disabled", BASE + "users"),
-                DashboardUi.tile(VaadinIcon.SHIELD, "Roles", roles,
-                        count(roles, role -> !rolesWithPermissions.contains(role.id())) + " without permissions",
-                        BASE + "roles"),
+        // Status splits: the parts of a tile do not overlap (a locked user counts as locked, not also disabled).
+        long lockedUsers = count(users, user -> !user.accountNonLocked());
+        long disabledUsers = count(users, user -> user.accountNonLocked() && !user.enabled());
+        long lockedClients = count(clients, client -> !client.accountNonLocked());
+        long disabledClients = count(clients, client -> client.accountNonLocked() && !client.enabled());
+        long rolesGranted = count(roles, role -> rolesWithPermissions.contains(role.id()));
+        long resourcesGranted = count(resources, resource -> resourcesWithPermissions.contains(resource.id()));
+        long activeOrigins = count(origins, CorsConfigResponse::active);
+
+        var accessControl = DashboardUi.section("Access control",
+                DashboardUi.tile(VaadinIcon.USERS, "Users", users, "", BASE + "users",
+                        new Segment("active", users.count() - lockedUsers - disabledUsers, "good"),
+                        new Segment("locked", lockedUsers, "bad"),
+                        new Segment("disabled", disabledUsers, "warn")),
+                DashboardUi.tile(VaadinIcon.SHIELD, "Roles", roles, "", BASE + "roles",
+                        new Segment("with permissions", rolesGranted, "good"),
+                        new Segment("without", roles.count() - rolesGranted, "warn")),
                 DashboardUi.tile(VaadinIcon.LOCK, "Permissions", permissions,
-                        rolesWithPermissions.size() + " roles · " + resourcesWithPermissions.size() + " resources",
-                        BASE + "permissions"),
-                DashboardUi.tile(VaadinIcon.CUBES, "Resources", resources,
-                        count(resources, resource -> !resourcesWithPermissions.contains(resource.id()))
-                                + " not granted to any role", BASE + "resources"),
-                DashboardUi.tile(VaadinIcon.DESKTOP, "Clients", clients,
-                        count(clients, ClientResponse::enabled) + " enabled · "
-                                + count(clients, client -> !client.accountNonLocked()) + " locked", BASE + "clients"),
+                        "Across " + rolesWithPermissions.size() + " roles and " + resourcesWithPermissions.size()
+                                + " resources", BASE + "permissions"),
+                DashboardUi.tile(VaadinIcon.CUBES, "Resources", resources, "", BASE + "resources",
+                        new Segment("granted", resourcesGranted, "good"),
+                        new Segment("not granted", resources.count() - resourcesGranted, "warn")));
+        var oauth = DashboardUi.section("OAuth 2.0",
+                DashboardUi.tile(VaadinIcon.DESKTOP, "Clients", clients, "", BASE + "clients",
+                        new Segment("enabled", clients.count() - lockedClients - disabledClients, "good"),
+                        new Segment("locked", lockedClients, "bad"),
+                        new Segment("disabled", disabledClients, "warn")),
                 DashboardUi.tile(VaadinIcon.LIST, "Scopes", scopes, "Requested in access tokens", BASE + "scopes"),
                 DashboardUi.tile(VaadinIcon.HANDSHAKE, "Grant types", grantTypes, "Ways clients obtain tokens",
                         BASE + "grant-types"),
                 DashboardUi.tile(VaadinIcon.SIGN_IN, "Authentication methods", methods,
                         "How clients prove their identity", BASE + "authentication-methods"),
                 DashboardUi.tile(VaadinIcon.CODE, "Token formats", tokenFormats, "Formats of issued tokens",
-                        BASE + "token-formats"),
-                DashboardUi.tile(VaadinIcon.GLOBE, "CORS origins", origins,
-                        count(origins, CorsConfigResponse::active) + " active", BASE + "cors"));
-        tiles.addClassName("dash-tiles");
+                        BASE + "token-formats"));
+        var browser = DashboardUi.section("Browser access",
+                DashboardUi.tile(VaadinIcon.GLOBE, "CORS origins", origins, "", BASE + "cors",
+                        new Segment("active", activeOrigins, "good"),
+                        new Segment("inactive", origins.count() - activeOrigins, "neutral")));
 
         var panels = new Div(
                 attentionPanel(users, clients, roles, resources, origins, rolesWithPermissions,
                         resourcesWithPermissions),
+                coveragePanel(users, roles, resources, clients, rolesGranted, resourcesGranted),
                 permissionsPanel(permissions),
                 recentPanel(users, clients, roles, resources));
         panels.addClassName("dash-panels");
 
-        add(tiles, panels);
+        add(accessControl, oauth, browser, panels);
+    }
+
+    /** How much of each list is set up: a meter per check, linking to where it is completed. */
+    private static Component coveragePanel(Loaded<UserResponse> users, Loaded<RoleResponse> roles,
+                                           Loaded<ResourceResponse> resources, Loaded<ClientResponse> clients,
+                                           long rolesGranted, long resourcesGranted) {
+        return DashboardUi.panel("Coverage", null, null,
+                DashboardUi.meter("Users with a role",
+                        count(users, user -> user.roles() != null && !user.roles().isEmpty()), users.count(),
+                        BASE + "users"),
+                DashboardUi.meter("Roles with permissions", rolesGranted, roles.count(), BASE + "roles"),
+                DashboardUi.meter("Resources granted to a role", resourcesGranted, resources.count(),
+                        BASE + "resources"),
+                DashboardUi.meter("Clients with a redirect URI",
+                        count(clients, client -> client.redirectUris() != null && !client.redirectUris().isEmpty()),
+                        clients.count(), BASE + "clients"),
+                DashboardUi.meter("Clients with scopes",
+                        count(clients, client -> client.scopes() != null && !client.scopes().isEmpty()),
+                        clients.count(), BASE + "clients"));
     }
 
     private static Component attentionPanel(Loaded<UserResponse> users, Loaded<ClientResponse> clients,

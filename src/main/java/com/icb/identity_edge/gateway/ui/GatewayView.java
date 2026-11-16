@@ -3,6 +3,7 @@ package com.icb.identity_edge.gateway.ui;
 import com.icb.identity_edge.base.ui.CrudUi;
 import com.icb.identity_edge.base.ui.DashboardUi;
 import com.icb.identity_edge.base.ui.DashboardUi.Loaded;
+import com.icb.identity_edge.base.ui.DashboardUi.Segment;
 import com.icb.identity_edge.gateway.domain.cors.CorsConfigService;
 import com.icb.identity_edge.gateway.domain.cors.dto.CorsConfigResponse;
 import com.icb.identity_edge.gateway.domain.open_authorization.authentication_method.AuthenticationMethodService;
@@ -133,34 +134,58 @@ class GatewayView extends VerticalLayout implements BeforeEnterObserver {
                         && log.requestTimestamp().isAfter(LocalDateTime.now().minusDays(1)))
                 .toList();
 
-        var tiles = new Div(
-                DashboardUi.tile(VaadinIcon.ROAD_BRANCHES, "Routes", routes,
-                        count(routes, route -> Boolean.TRUE.equals(route.enabled())) + " enabled · " + filters
-                                + " filters · " + predicates + " predicates", BASE + "routes"),
-                DashboardUi.tile(VaadinIcon.DESKTOP, "Clients", clients,
-                        count(clients, ClientResponse::enabled) + " enabled · "
-                                + count(clients, client -> !client.accountNonLocked()) + " locked", BASE + "clients"),
+        // Status splits: the parts of a tile do not overlap (a locked client counts as locked, not also disabled).
+        long enabledRoutes = count(routes, route -> Boolean.TRUE.equals(route.enabled()));
+        long lockedClients = count(clients, client -> !client.accountNonLocked());
+        long disabledClients = count(clients, client -> client.accountNonLocked() && !client.enabled());
+        long activeOrigins = count(origins, CorsConfigResponse::active);
+
+        var routing = DashboardUi.section("Routing",
+                DashboardUi.tile(VaadinIcon.ROAD_BRANCHES, "Routes", routes, "", BASE + "routes",
+                        new Segment("enabled", enabledRoutes, "good"),
+                        new Segment("disabled", routes.count() - enabledRoutes, "neutral")),
+                DashboardUi.tile(VaadinIcon.FILTER, "Filter types", filterTypes,
+                        filters + " filters on routes", BASE + "filter-types"),
+                DashboardUi.tile(VaadinIcon.SPLIT, "Predicate types", predicateTypes,
+                        predicates + " predicates on routes", BASE + "predicate-types"),
+                DashboardUi.tile(VaadinIcon.TAGS, "Route types", routeTypes, "Kinds of routes",
+                        BASE + "route-types"));
+        var oauth = DashboardUi.section("OAuth 2.0",
+                DashboardUi.tile(VaadinIcon.DESKTOP, "Clients", clients, "", BASE + "clients",
+                        new Segment("enabled", clients.count() - lockedClients - disabledClients, "good"),
+                        new Segment("locked", lockedClients, "bad"),
+                        new Segment("disabled", disabledClients, "warn")),
                 DashboardUi.tile(VaadinIcon.LIST, "Scopes", scopes, "Known to the gateway", BASE + "scopes"),
                 DashboardUi.tile(VaadinIcon.HANDSHAKE, "Grant types", grantTypes, "Known to the gateway",
                         BASE + "grant-types"),
                 DashboardUi.tile(VaadinIcon.SIGN_IN, "Authentication methods", methods, "Known to the gateway",
-                        BASE + "authentication-methods"),
-                DashboardUi.tile(VaadinIcon.GLOBE, "CORS origins", origins,
-                        count(origins, CorsConfigResponse::active) + " active", BASE + "cors"),
-                DashboardUi.tile(VaadinIcon.FILTER, "Filter types", filterTypes, "Attachable to routes",
-                        BASE + "filter-types"),
-                DashboardUi.tile(VaadinIcon.SPLIT, "Predicate types", predicateTypes, "Decide which requests match",
-                        BASE + "predicate-types"),
-                DashboardUi.tile(VaadinIcon.TAGS, "Route types", routeTypes, "Kinds of routes", BASE + "route-types"),
+                        BASE + "authentication-methods"));
+        var edge = DashboardUi.section("Edge",
+                DashboardUi.tile(VaadinIcon.GLOBE, "CORS origins", origins, "", BASE + "cors",
+                        new Segment("active", activeOrigins, "good"),
+                        new Segment("inactive", origins.count() - activeOrigins, "neutral")),
                 DashboardUi.tile(VaadinIcon.CHART_TIMELINE, "Traffic log", traffic,
-                        lastDay.size() + " requests in the last 24 h", BASE + "traffic-logs"));
-        tiles.addClassName("dash-tiles");
+                        DashboardUi.compact(lastDay.size()) + " requests in the last 24 h", BASE + "traffic-logs"));
 
-        var panels = new Div(attentionPanel(routes, clients, origins), targetsPanel(routes),
-                trafficPanel(traffic, lastDay));
+        var panels = new Div(attentionPanel(routes, clients, origins), coveragePanel(routes, clients),
+                targetsPanel(routes), trafficPanel(traffic, lastDay));
         panels.addClassName("dash-panels");
 
-        add(tiles, panels);
+        add(routing, oauth, edge, panels);
+    }
+
+    /** How much of the routing and client setup is complete: a meter per check. */
+    private static Component coveragePanel(Loaded<RouteResponse> routes, Loaded<ClientResponse> clients) {
+        return DashboardUi.panel("Coverage", null, null,
+                DashboardUi.meter("Routes with predicates", count(routes, route -> size(route.predicates()) > 0),
+                        routes.count(), BASE + "routes"),
+                DashboardUi.meter("Routes with filters", count(routes, route -> size(route.filters()) > 0),
+                        routes.count(), BASE + "routes"),
+                DashboardUi.meter("Clients with scopes", count(clients, client -> size(client.scopes()) > 0),
+                        clients.count(), BASE + "clients"),
+                DashboardUi.meter("Clients with a redirect URI",
+                        count(clients, client -> size(client.redirectUris()) > 0), clients.count(),
+                        BASE + "clients"));
     }
 
     private static Component attentionPanel(Loaded<RouteResponse> routes, Loaded<ClientResponse> clients,

@@ -1361,8 +1361,8 @@ a.dash-row:hover {
 
 .dash-bar-fill {
     height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--aura-accent-color), color-mix(in srgb, var(--aura-accent-color) 55%, #7c3aed));
+    border-radius: 0 4px 4px 0;
+    background: var(--aura-accent-color);
 }
 
 .dash-bar-value {
@@ -1380,4 +1380,98 @@ a.dash-row:hover {
     .dash-hero-title {
         font-size: 1.5rem;
     }
+}
+
+/* Dashboard sections: a small heading over a grid of tiles (grouped like the sidebar). */
+.dash-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: 100%;
+}
+
+.dash-section-title {
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-xs);
+    font-weight: var(--aura-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* Status colours of segments, legend dots and meters (status meaning only, always with a text label). */
+.dash-fill-good { background: var(--aura-green, #16a34a); }
+.dash-fill-warn { background: var(--aura-orange, #d97706); }
+.dash-fill-bad { background: var(--aura-red, #dc2626); }
+.dash-fill-neutral { background: color-mix(in srgb, var(--vaadin-text-color) 28%, transparent); }
+.dash-fill-accent { background: var(--aura-accent-color); }
+
+/* Thin segmented bar on a tile: 8 px, rounded, a 2 px gap between parts. */
+.dash-segments {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+    margin-top: 0.15rem;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.dash-segment {
+    flex-basis: 0;
+    min-width: 4px;
+}
+
+.dash-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.75rem;
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-xs);
+}
+
+.dash-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+}
+
+.dash-legend-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+}
+
+/* Meter rows (Coverage): name, a bar against a lighter track of the same colour, "8 of 10". */
+.dash-meter-row .dash-row-label {
+    flex: 0 0 45%;
+}
+
+.dash-meter-track {
+    flex: 1;
+    height: 0.5rem;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.dash-track-accent { background: color-mix(in srgb, var(--aura-accent-color) 16%, transparent); }
+.dash-track-warn { background: color-mix(in srgb, var(--aura-orange, #d97706) 18%, transparent); }
+.dash-track-bad { background: color-mix(in srgb, var(--aura-red, #dc2626) 16%, transparent); }
+
+.dash-meter-fill {
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+}
+
+.dash-meter-figure {
+    min-width: 4.5rem;
+    text-align: end;
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.dash-tile-value,
+.dash-bar-value {
+    font-variant-numeric: tabular-nums;
 }
