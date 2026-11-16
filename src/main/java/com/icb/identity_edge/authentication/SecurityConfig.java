@@ -10,7 +10,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Every view requires a logged-in user (views are annotated with {@code @PermitAll}); {@link LoginView} at
- * {@code /login} is the only public page; static images under {@code /images/} are public too. The login form is checked by {@link SsoAuthenticationProvider}.
+ * {@code /login} is the only public page; static images under {@code /images/} and the browser-tab icon under {@code /icons/} are public too. The login form is checked by {@link SsoAuthenticationProvider}.
  */
 @Configuration
 @EnableWebSecurity
@@ -18,8 +18,8 @@ class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        // Static images (e.g. the login page background) must load before the user is logged in.
-        http.authorizeHttpRequests(authorize -> authorize.requestMatchers("/images/**").permitAll());
+        // Static images (e.g. the login page background) and the tab icon must load before the user is logged in.
+        http.authorizeHttpRequests(authorize -> authorize.requestMatchers("/images/**", "/icons/**").permitAll());
         http.with(VaadinSecurityConfigurer.vaadin(), configurer -> configurer.loginView(LoginView.class));
         return http.build();
     }

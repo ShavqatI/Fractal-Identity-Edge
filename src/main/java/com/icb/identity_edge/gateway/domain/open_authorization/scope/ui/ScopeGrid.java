@@ -27,7 +27,7 @@ class ScopeGrid extends Grid<ScopeResponse> {
     ScopeGrid() {
         addColumn(new ComponentRenderer<>((ScopeResponse row) -> CrudUi.codePill(row.name(), "—"))).setHeader("Name").setSortable(true)
                 .setComparator(Comparator.comparing(ScopeResponse::name, String.CASE_INSENSITIVE_ORDER));
-        addColumn(ScopeGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setFlexGrow(2);
+        addColumn(ScopeGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(ScopeGrid::description).setFlexGrow(2);
         addColumn(item -> format(item.createdDate())).setHeader("Created").setPartNameGenerator(row -> "secondary-cell");
         setEmptyStateText("No scopes found");
         setSizeFull();

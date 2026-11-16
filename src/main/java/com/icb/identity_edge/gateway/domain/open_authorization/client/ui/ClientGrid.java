@@ -38,7 +38,7 @@ class ClientGrid extends Grid<ClientResponse> {
     ClientGrid() {
         addColumn(ClientResponse::name).setHeader("Name").setPartNameGenerator(row -> "primary-cell").setSortable(true)
                 .setComparator(Comparator.comparing(ClientResponse::name, String.CASE_INSENSITIVE_ORDER));
-        addColumn(new ComponentRenderer<>((ClientResponse row) -> CrudUi.codePill(row.clientId(), "—"))).setHeader("Client ID").setSortable(true)
+        addColumn(new ComponentRenderer<>((ClientResponse row) -> CrudUi.copyable(CrudUi.codePill(row.clientId(), "—"), row.clientId()))).setHeader("Client ID").setSortable(true)
                 .setComparator(Comparator.comparing(ClientResponse::clientId, String.CASE_INSENSITIVE_ORDER));
         addColumn(new ComponentRenderer<>(client -> CrudUi.yesNo(client.enabled()))).setHeader("Enabled");
         addColumn(new ComponentRenderer<>(client -> CrudUi.locked(!client.accountNonLocked()))).setHeader("Locked");

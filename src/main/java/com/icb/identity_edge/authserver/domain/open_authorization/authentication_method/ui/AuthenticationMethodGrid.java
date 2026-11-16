@@ -27,7 +27,7 @@ class AuthenticationMethodGrid extends Grid<AuthenticationMethodResponse> {
     AuthenticationMethodGrid() {
         addColumn(new ComponentRenderer<>((AuthenticationMethodResponse row) -> CrudUi.codePill(row.name(), "—"))).setHeader("Name").setSortable(true)
                 .setComparator(Comparator.comparing(AuthenticationMethodResponse::name, String.CASE_INSENSITIVE_ORDER));
-        addColumn(AuthenticationMethodGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setFlexGrow(2);
+        addColumn(AuthenticationMethodGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(AuthenticationMethodGrid::description).setFlexGrow(2);
         addColumn(item -> format(item.createdDate())).setHeader("Created").setPartNameGenerator(row -> "secondary-cell");
         setEmptyStateText("No authentication methods found");
         setSizeFull();

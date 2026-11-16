@@ -1008,3 +1008,29 @@ vaadin-app-layout.sidebar-collapsed:not([overlay]) {
 .crud-toolbar-actions vaadin-menu-bar {
     flex: none;
 }
+
+/* Amber status (e.g. a slow request in the traffic log). */
+.status-pill.status-warn { --status-color: var(--aura-orange-text, var(--aura-orange)); }
+
+/* Copy button next to a value in a grid (e.g. Client ID): shown when the row is hovered or the button focused. */
+.crud-copyable {
+    gap: 0.25rem;
+}
+
+.crud-copy {
+    --vaadin-button-height: 1.6rem;
+    min-width: 1.6rem;
+    padding: 0;
+    opacity: 0;
+    transition: opacity 0.12s;
+}
+
+vaadin-grid-cell-content:hover .crud-copy,
+.crud-copy:focus-visible {
+    opacity: 1;
+}
+
+.crud-copy vaadin-icon {
+    width: 0.95rem;
+    height: 0.95rem;
+}

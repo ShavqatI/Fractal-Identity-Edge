@@ -42,7 +42,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("gateway/clients")
-@PageTitle("Clients")
+@PageTitle("Clients (gateway) · Identity Edge")
 @Menu(order = 10, icon = "vaadin:desktop", title = "Clients")
 class ClientView extends VerticalLayout {
 

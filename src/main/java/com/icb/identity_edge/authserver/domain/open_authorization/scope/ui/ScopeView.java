@@ -35,7 +35,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("authorization-server/scopes")
-@PageTitle("Scopes")
+@PageTitle("Scopes · Identity Edge")
 @Menu(order = 7, icon = "vaadin:list", title = "Scopes")
 class ScopeView extends VerticalLayout {
 

@@ -35,7 +35,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("authorization-server/resources")
-@PageTitle("Resources")
+@PageTitle("Resources · Identity Edge")
 @Menu(order = 3, icon = "vaadin:cubes", title = "Resources")
 class ResourceView extends VerticalLayout {
 

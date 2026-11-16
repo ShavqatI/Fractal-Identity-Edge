@@ -19,7 +19,8 @@ class ClientAuthorizationGrantTypeGrid extends Grid<ClientAuthorizationGrantType
     ClientAuthorizationGrantTypeGrid() {
         addColumn(new ComponentRenderer<>(item -> CrudUi.codePill(item.authorizationGrantType() == null ? null : item.authorizationGrantType().name(), "—"))).setHeader("Name");
         addColumn(item -> item.authorizationGrantType() == null ? ""
-                : Objects.requireNonNullElse(item.authorizationGrantType().description(), "")).setHeader("Description").setPartNameGenerator(row -> "secondary-cell")
+                : Objects.requireNonNullElse(item.authorizationGrantType().description(), "")).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(item -> item.authorizationGrantType() == null ? ""
+                : Objects.requireNonNullElse(item.authorizationGrantType().description(), ""))
                 .setFlexGrow(2);
         addColumn(item -> item.createdDate() == null ? "" : DATE_TIME.format(item.createdDate())).setHeader("Added").setPartNameGenerator(row -> "secondary-cell");
     }

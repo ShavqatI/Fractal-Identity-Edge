@@ -36,7 +36,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("gateway/cors")
-@PageTitle("CORS")
+@PageTitle("CORS (gateway) · Identity Edge")
 @Menu(order = 1, icon = "vaadin:globe", title = "CORS")
 class CorsConfigView extends VerticalLayout {
 

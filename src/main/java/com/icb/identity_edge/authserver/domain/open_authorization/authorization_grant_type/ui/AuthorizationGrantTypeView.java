@@ -35,7 +35,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("authorization-server/grant-types")
-@PageTitle("Grant types")
+@PageTitle("Grant types · Identity Edge")
 @Menu(order = 6, icon = "vaadin:handshake", title = "Grant types")
 class AuthorizationGrantTypeView extends VerticalLayout {
 

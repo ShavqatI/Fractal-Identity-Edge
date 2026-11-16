@@ -15,8 +15,8 @@ class ClientRedirectUriGrid extends Grid<ClientRedirectUriResponse> {
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM);
 
     ClientRedirectUriGrid() {
-        addColumn(ClientRedirectUriResponse::uri).setHeader("URI").setPartNameGenerator(row -> "mono-cell").setFlexGrow(2);
-        addColumn(item -> Objects.requireNonNullElse(item.description(), "")).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setFlexGrow(2);
+        addColumn(ClientRedirectUriResponse::uri).setHeader("URI").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(ClientRedirectUriResponse::uri).setFlexGrow(2);
+        addColumn(item -> Objects.requireNonNullElse(item.description(), "")).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(item -> Objects.requireNonNullElse(item.description(), "")).setFlexGrow(2);
         addColumn(item -> item.createdDate() == null ? "" : DATE_TIME.format(item.createdDate())).setHeader("Added").setPartNameGenerator(row -> "secondary-cell");
     }
 }

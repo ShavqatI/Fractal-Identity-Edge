@@ -16,7 +16,7 @@ import jakarta.annotation.security.PermitAll;
  */
 @PermitAll
 @Route("gateway")
-@PageTitle("Gateway")
+@PageTitle("API gateway · Identity Edge")
 @Menu(order = 2, icon = "vaadin:exchange", title = "Gateway")
 class GatewayView extends VerticalLayout {
 

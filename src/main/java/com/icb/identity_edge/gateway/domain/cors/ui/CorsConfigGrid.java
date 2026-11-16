@@ -24,7 +24,7 @@ class CorsConfigGrid extends Grid<CorsConfigResponse> {
     private String searchText = "";
 
     CorsConfigGrid() {
-        addColumn(CorsConfigResponse::origin).setHeader("Origin").setPartNameGenerator(row -> "mono-cell").setSortable(true).setFlexGrow(2)
+        addColumn(CorsConfigResponse::origin).setHeader("Origin").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(CorsConfigResponse::origin).setSortable(true).setFlexGrow(2)
                 .setComparator(Comparator.comparing(CorsConfigResponse::origin, String.CASE_INSENSITIVE_ORDER));
         addColumn(new ComponentRenderer<>(cors -> CrudUi.yesNo(cors.active()))).setHeader("Active").setSortable(true)
                 .setComparator(Comparator.comparing(CorsConfigResponse::active));

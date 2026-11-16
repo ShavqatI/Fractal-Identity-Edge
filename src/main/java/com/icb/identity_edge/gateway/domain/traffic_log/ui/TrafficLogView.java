@@ -11,6 +11,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.Autocomplete;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -24,8 +25,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * Traffic log page: the requests that went through the gateway, read-only. Clicking a row opens its details (headers,
@@ -33,7 +37,7 @@ import java.util.Objects;
  */
 @PermitAll
 @Route("gateway/traffic-logs")
-@PageTitle("Traffic log")
+@PageTitle("Traffic log (gateway) · Identity Edge")
 @Menu(order = 2, icon = "vaadin:chart-timeline", title = "Traffic log")
 class TrafficLogView extends VerticalLayout {
 
@@ -64,10 +68,32 @@ class TrafficLogView extends VerticalLayout {
         // Keeps the browser from autofilling the logged-in username here, which would filter the grid.
         search.setAutocomplete(Autocomplete.OFF);
 
+        var method = new Select<String>();
+        method.setItems("All methods", "GET", "POST", "PUT", "PATCH", "DELETE");
+        method.setValue("All methods");
+        method.setPrefixComponent(VaadinIcon.EXCHANGE.create());
+        method.setWidth("11em");
+        method.setAriaLabel("Method");
+        method.addValueChangeListener(event ->
+                grid.filterMethod("All methods".equals(event.getValue()) ? null : event.getValue()));
+
+        var periods = new LinkedHashMap<String, Duration>();
+        periods.put("Last 15 minutes", Duration.ofMinutes(15));
+        periods.put("Last hour", Duration.ofHours(1));
+        periods.put("Last 24 hours", Duration.ofDays(1));
+        periods.put("Last 7 days", Duration.ofDays(7));
+        var period = new Select<String>();
+        period.setItems(Stream.concat(Stream.of("All time"), periods.keySet().stream()).toList());
+        period.setValue("All time");
+        period.setPrefixComponent(VaadinIcon.CLOCK.create());
+        period.setWidth("11em");
+        period.setAriaLabel("Time range");
+        period.addValueChangeListener(event -> grid.filterPeriod(periods.get(event.getValue())));
+
         var refresh = CrudUi.refreshButton(event -> refresh());
 
         var spacer = new HorizontalLayout();
-        var actionBar = new HorizontalLayout(spacer, search, refresh);
+        var actionBar = new HorizontalLayout(method, period, spacer, search, refresh);
         actionBar.setWidthFull();
         actionBar.setFlexGrow(1, spacer);
         actionBar.setDefaultVerticalComponentAlignment(Alignment.CENTER);

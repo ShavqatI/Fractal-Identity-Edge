@@ -22,6 +22,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -638,5 +639,31 @@ public final class CrudUi {
         label.setSpacing(false);
         label.addClassName("crud-menu-label");
         return label;
+    }
+
+    /**
+     * {@code content} (e.g. a code pill) with a small copy button that puts {@code value} on the clipboard; the button
+     * shows when the row is hovered (styles.css). Returns {@code content} alone when {@code value} is blank.
+     */
+    public static Component copyable(Component content, @Nullable String value) {
+        if (value == null || value.isBlank()) {
+            return content;
+        }
+        var copy = new Button(VaadinIcon.COPY_O.create());
+        copy.addThemeVariants(ButtonVariant.TERTIARY);
+        copy.addClassName("crud-copy");
+        copy.setTooltipText("Copy");
+        copy.setAriaLabel("Copy " + value);
+        copy.addClickListener(event -> copy.getElement()
+                .executeJs("return navigator.clipboard.writeText($0)", value)
+                .then(ok -> Notification.show("Copied " + value, 2000, Notification.Position.BOTTOM_END),
+                        error -> Notification.show("Could not copy (the browser blocked the clipboard)", 3000,
+                                Notification.Position.BOTTOM_END)));
+
+        var box = new HorizontalLayout(content, copy);
+        box.addClassName("crud-copyable");
+        box.setAlignItems(FlexComponent.Alignment.CENTER);
+        box.setSpacing(false);
+        return box;
     }
 }

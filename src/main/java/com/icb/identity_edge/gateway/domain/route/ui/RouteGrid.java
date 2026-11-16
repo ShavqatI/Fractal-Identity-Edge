@@ -34,11 +34,11 @@ class RouteGrid extends Grid<RouteResponse> {
     private String searchText = "";
 
     RouteGrid() {
-        addColumn(route -> text(route.pathPattern())).setHeader("Path pattern").setPartNameGenerator(row -> "mono-cell").setSortable(true).setFlexGrow(2)
+        addColumn(route -> text(route.pathPattern())).setHeader("Path pattern").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(route -> text(route.pathPattern())).setSortable(true).setFlexGrow(2)
                 .setComparator(Comparator.comparing(route -> text(route.pathPattern())));
-        addColumn(route -> text(route.uri())).setHeader("URI").setPartNameGenerator(row -> "mono-cell").setSortable(true).setFlexGrow(2)
+        addColumn(route -> text(route.uri())).setHeader("URI").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(route -> text(route.uri())).setSortable(true).setFlexGrow(2)
                 .setComparator(Comparator.comparing(route -> text(route.uri())));
-        addColumn(route -> text(route.rewritePath())).setHeader("Rewrite path").setPartNameGenerator(row -> "mono-cell").setFlexGrow(2);
+        addColumn(route -> text(route.rewritePath())).setHeader("Rewrite path").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(route -> text(route.rewritePath())).setFlexGrow(2);
         addColumn(new ComponentRenderer<>(route -> CrudUi.yesNo(Boolean.TRUE.equals(route.enabled())))).setHeader("Enabled");
         addColumn(route -> route.priority() == null ? "" : route.priority().toString()).setHeader("Priority")
                 .setSortable(true).setComparator(Comparator.comparing(RouteResponse::priority,

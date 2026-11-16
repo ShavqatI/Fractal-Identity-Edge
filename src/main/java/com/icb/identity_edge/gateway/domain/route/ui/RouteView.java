@@ -36,7 +36,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("gateway/routes")
-@PageTitle("Routes")
+@PageTitle("Routes (gateway) · Identity Edge")
 @Menu(order = 3, icon = "vaadin:road-branches", title = "Routes")
 class RouteView extends VerticalLayout {
 

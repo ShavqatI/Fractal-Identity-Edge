@@ -25,7 +25,7 @@ class RoutePredicateGrid extends Grid<RoutePredicateResponse> {
     RoutePredicateGrid() {
         addColumn(new ComponentRenderer<>(item -> CrudUi.codePill(item.predicateType() == null ? null : item.predicateType().name(), "—"))).setHeader("Type");
         addComponentColumn(RoutePredicateGrid::paramsLink).setHeader("Params");
-        addColumn(RoutePredicateGrid::params).setHeader("Values").setPartNameGenerator(row -> "mono-cell").setFlexGrow(3);
+        addColumn(RoutePredicateGrid::params).setHeader("Values").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(RoutePredicateGrid::params).setFlexGrow(3);
         addColumn(item -> item.createdDate() == null ? "" : DATE_TIME.format(item.createdDate())).setHeader("Added").setPartNameGenerator(row -> "secondary-cell");
     }
 

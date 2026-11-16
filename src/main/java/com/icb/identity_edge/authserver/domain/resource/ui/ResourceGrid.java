@@ -27,7 +27,7 @@ class ResourceGrid extends Grid<ResourceResponse> {
     ResourceGrid() {
         addColumn(ResourceResponse::name).setHeader("Name").setPartNameGenerator(row -> "primary-cell").setSortable(true)
                 .setComparator(Comparator.comparing(ResourceResponse::name, String.CASE_INSENSITIVE_ORDER));
-        addColumn(ResourceResponse::url).setHeader("URL").setPartNameGenerator(row -> "mono-cell").setSortable(true).setFlexGrow(2)
+        addColumn(ResourceResponse::url).setHeader("URL").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(ResourceResponse::url).setSortable(true).setFlexGrow(2)
                 .setComparator(Comparator.comparing(ResourceResponse::url));
         addColumn(new ComponentRenderer<>(resource -> CrudUi.methodPill(resource.httpMethod()))).setHeader("Method");
         addColumn(resource -> format(resource.createdDate())).setHeader("Created").setPartNameGenerator(row -> "secondary-cell");

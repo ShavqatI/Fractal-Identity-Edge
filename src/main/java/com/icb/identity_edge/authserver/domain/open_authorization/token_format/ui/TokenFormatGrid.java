@@ -27,7 +27,7 @@ class TokenFormatGrid extends Grid<TokenFormatResponse> {
     TokenFormatGrid() {
         addColumn(new ComponentRenderer<>((TokenFormatResponse row) -> CrudUi.codePill(row.name(), "—"))).setHeader("Name").setSortable(true)
                 .setComparator(Comparator.comparing(TokenFormatResponse::name, String.CASE_INSENSITIVE_ORDER));
-        addColumn(TokenFormatGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setFlexGrow(2);
+        addColumn(TokenFormatGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(TokenFormatGrid::description).setFlexGrow(2);
         addColumn(item -> format(item.createdDate())).setHeader("Created").setPartNameGenerator(row -> "secondary-cell");
         setEmptyStateText("No token formats found");
         setSizeFull();

@@ -35,7 +35,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("authorization-server/token-formats")
-@PageTitle("Token formats")
+@PageTitle("Token formats · Identity Edge")
 @Menu(order = 8, icon = "vaadin:code", title = "Token formats")
 class TokenFormatView extends VerticalLayout {
 

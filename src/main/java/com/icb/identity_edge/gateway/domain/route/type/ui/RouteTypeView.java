@@ -36,7 +36,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("gateway/route-types")
-@PageTitle("Route types")
+@PageTitle("Route types (gateway) · Identity Edge")
 @Menu(order = 6, icon = "vaadin:tags", title = "Route types")
 class RouteTypeView extends VerticalLayout {
 

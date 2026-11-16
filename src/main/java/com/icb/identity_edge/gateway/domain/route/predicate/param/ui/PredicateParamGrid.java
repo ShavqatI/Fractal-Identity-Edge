@@ -18,7 +18,7 @@ class PredicateParamGrid extends Grid<PredicateParamResponse> {
 
     PredicateParamGrid() {
         addColumn(new ComponentRenderer<>(item -> CrudUi.codePill(item.key(), "—"))).setHeader("Key");
-        addColumn(item -> Objects.requireNonNullElse(item.value(), "")).setHeader("Value").setPartNameGenerator(row -> "mono-cell").setFlexGrow(3);
+        addColumn(item -> Objects.requireNonNullElse(item.value(), "")).setHeader("Value").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(item -> Objects.requireNonNullElse(item.value(), "")).setFlexGrow(3);
         addColumn(item -> item.createdDate() == null ? "" : DATE_TIME.format(item.createdDate())).setHeader("Added").setPartNameGenerator(row -> "secondary-cell");
     }
 }

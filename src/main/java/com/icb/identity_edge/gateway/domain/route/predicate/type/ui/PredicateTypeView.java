@@ -36,7 +36,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("gateway/predicate-types")
-@PageTitle("Predicate types")
+@PageTitle("Predicate types (gateway) · Identity Edge")
 @Menu(order = 5, icon = "vaadin:split", title = "Predicate types")
 class PredicateTypeView extends VerticalLayout {
 

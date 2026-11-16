@@ -27,7 +27,7 @@ class PredicateTypeGrid extends Grid<PredicateTypeResponse> {
     PredicateTypeGrid() {
         addColumn(new ComponentRenderer<>((PredicateTypeResponse row) -> CrudUi.codePill(row.name(), "—"))).setHeader("Name").setSortable(true)
                 .setComparator(Comparator.comparing(PredicateTypeResponse::name, String.CASE_INSENSITIVE_ORDER));
-        addColumn(PredicateTypeGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setFlexGrow(2);
+        addColumn(PredicateTypeGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(PredicateTypeGrid::description).setFlexGrow(2);
         addColumn(item -> format(item.createdDate())).setHeader("Created").setPartNameGenerator(row -> "secondary-cell");
         setEmptyStateText("No predicate types found");
         setSizeFull();

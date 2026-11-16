@@ -179,7 +179,7 @@ public abstract class ChildListView<T, Q> extends VerticalLayout implements HasU
 
     @Override
     public String getPageTitle() {
-        return title;
+        return title + " · Identity Edge";
     }
 
     private void updateActionBar() {

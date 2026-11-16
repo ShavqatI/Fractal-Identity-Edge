@@ -2,6 +2,7 @@ package com.icb.identity_edge.base.ui;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
@@ -14,6 +15,7 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.page.ColorScheme;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.ScrollerVariant;
@@ -72,9 +74,13 @@ public final class MainLayout extends AppLayout {
     /** Session attribute remembering that the user collapsed the sidebar to the icon rail. */
     private static final String COLLAPSED_ATTRIBUTE = MainLayout.class.getName() + ".collapsed";
 
+    /** Session attribute with the colour scheme the user picked with the theme button. */
+    private static final String COLOR_SCHEME_ATTRIBUTE = MainLayout.class.getName() + ".colorScheme";
+
     private final AuthenticationContext authenticationContext;
     private final List<SideNav> navs = new ArrayList<>();
     private final Button sidebarToggle = new Button();
+    private final Button themeButton = new Button();
     private boolean collapsed;
 
     MainLayout(AuthenticationContext authenticationContext) {
@@ -105,6 +111,43 @@ public final class MainLayout extends AppLayout {
         sidebarToggle.addClassName("drawer-toggle");
         sidebarToggle.addClickListener(event -> toggleSidebar());
         setCollapsed(Boolean.TRUE.equals(VaadinSession.getCurrent().getAttribute(COLLAPSED_ATTRIBUTE)));
+
+        themeButton.addThemeVariants(ButtonVariant.TERTIARY);
+        themeButton.addClickListener(event -> setColorScheme(nextColorScheme(colorScheme())));
+        setColorScheme(colorScheme());
+    }
+
+    /** The colour scheme chosen in this session: light (the default), dark, or the operating system's. */
+    private static ColorScheme.Value colorScheme() {
+        return VaadinSession.getCurrent().getAttribute(COLOR_SCHEME_ATTRIBUTE) instanceof ColorScheme.Value value
+                ? value : ColorScheme.Value.LIGHT;
+    }
+
+    /** Light → dark → system → light. */
+    private static ColorScheme.Value nextColorScheme(ColorScheme.Value current) {
+        return switch (current) {
+            case LIGHT -> ColorScheme.Value.DARK;
+            case DARK -> ColorScheme.Value.LIGHT_DARK;
+            default -> ColorScheme.Value.LIGHT;
+        };
+    }
+
+    /** Applies {@code scheme} to the page, keeps it for the session and shows it on the theme button. */
+    private void setColorScheme(ColorScheme.Value scheme) {
+        VaadinSession.getCurrent().setAttribute(COLOR_SCHEME_ATTRIBUTE, scheme);
+        UI.getCurrentOrThrow().getPage().setColorScheme(scheme);
+        String label = switch (scheme) {
+            case LIGHT -> "Light theme";
+            case DARK -> "Dark theme";
+            default -> "System theme";
+        };
+        themeButton.setIcon(switch (scheme) {
+            case LIGHT -> VaadinIcon.SUN_O.create();
+            case DARK -> VaadinIcon.MOON_O.create();
+            default -> VaadinIcon.ADJUST.create();
+        });
+        themeButton.setTooltipText(label + " (click to switch)");
+        themeButton.setAriaLabel(label + ", switch theme");
     }
 
     /**
@@ -212,7 +255,7 @@ public final class MainLayout extends AppLayout {
         logout.setTooltipText("Sign out");
         logout.setAriaLabel("Sign out");
 
-        var userMenu = new HorizontalLayout(avatar, text, logout);
+        var userMenu = new HorizontalLayout(avatar, text, themeButton, logout);
         userMenu.addClassName("sidebar-user");
         userMenu.setAlignItems(FlexComponent.Alignment.CENTER);
         userMenu.expand(text);

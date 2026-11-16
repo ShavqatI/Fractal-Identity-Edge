@@ -42,7 +42,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("authorization-server/users")
-@PageTitle("Users")
+@PageTitle("Users · Identity Edge")
 @Menu(order = 1, icon = "vaadin:users", title = "Users")
 class   UserView extends VerticalLayout {
 

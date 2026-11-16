@@ -27,7 +27,7 @@ class FilterTypeGrid extends Grid<FilterTypeResponse> {
     FilterTypeGrid() {
         addColumn(new ComponentRenderer<>((FilterTypeResponse row) -> CrudUi.codePill(row.name(), "—"))).setHeader("Name").setSortable(true)
                 .setComparator(Comparator.comparing(FilterTypeResponse::name, String.CASE_INSENSITIVE_ORDER));
-        addColumn(FilterTypeGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setFlexGrow(2);
+        addColumn(FilterTypeGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(FilterTypeGrid::description).setFlexGrow(2);
         addColumn(item -> format(item.createdDate())).setHeader("Created").setPartNameGenerator(row -> "secondary-cell");
         setEmptyStateText("No filter types found");
         setSizeFull();

@@ -19,7 +19,8 @@ class ClientAuthenticationMethodGrid extends Grid<ClientAuthenticationMethodResp
     ClientAuthenticationMethodGrid() {
         addColumn(new ComponentRenderer<>(item -> CrudUi.codePill(item.authenticationMethod() == null ? null : item.authenticationMethod().name(), "—"))).setHeader("Name");
         addColumn(item -> item.authenticationMethod() == null ? ""
-                : Objects.requireNonNullElse(item.authenticationMethod().description(), "")).setHeader("Description").setPartNameGenerator(row -> "secondary-cell")
+                : Objects.requireNonNullElse(item.authenticationMethod().description(), "")).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(item -> item.authenticationMethod() == null ? ""
+                : Objects.requireNonNullElse(item.authenticationMethod().description(), ""))
                 .setFlexGrow(2);
         addColumn(item -> item.createdDate() == null ? "" : DATE_TIME.format(item.createdDate())).setHeader("Added").setPartNameGenerator(row -> "secondary-cell");
     }

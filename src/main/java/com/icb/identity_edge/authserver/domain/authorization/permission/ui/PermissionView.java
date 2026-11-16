@@ -41,7 +41,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("authorization-server/permissions")
-@PageTitle("Permissions")
+@PageTitle("Permissions · Identity Edge")
 @Menu(order = 4, icon = "vaadin:lock", title = "Permissions")
 class PermissionView extends VerticalLayout {
 

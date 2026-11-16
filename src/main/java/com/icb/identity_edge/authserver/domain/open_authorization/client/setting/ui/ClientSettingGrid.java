@@ -19,7 +19,7 @@ class ClientSettingGrid extends Grid<ClientSettingResponse> {
     ClientSettingGrid() {
         addColumn(new ComponentRenderer<>(item -> CrudUi.yesNo(item.proofKey()))).setHeader("Proof key (PKCE)");
         addColumn(new ComponentRenderer<>(item -> CrudUi.yesNo(item.authorizationConsent()))).setHeader("Authorization consent");
-        addColumn(item -> Objects.requireNonNullElse(item.jwkSetUrl(), "")).setHeader("JWK set URL").setPartNameGenerator(row -> "mono-cell").setFlexGrow(2);
+        addColumn(item -> Objects.requireNonNullElse(item.jwkSetUrl(), "")).setHeader("JWK set URL").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(item -> Objects.requireNonNullElse(item.jwkSetUrl(), "")).setFlexGrow(2);
         addColumn(item -> item.createdDate() == null ? "" : DATE_TIME.format(item.createdDate())).setHeader("Added").setPartNameGenerator(row -> "secondary-cell");
     }
 }

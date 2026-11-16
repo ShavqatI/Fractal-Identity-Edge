@@ -24,7 +24,7 @@ import jakarta.annotation.security.PermitAll;
 @PermitAll
 @Route("authorization-server")
 @RouteAlias("")
-@PageTitle("Authorization-Server")
+@PageTitle("Authorization server · Identity Edge")
 @Menu(order = 1, icon = "vaadin:key", title = "Authorization-Server")
 class AuthorizationServerView extends VerticalLayout implements BeforeEnterObserver {
 

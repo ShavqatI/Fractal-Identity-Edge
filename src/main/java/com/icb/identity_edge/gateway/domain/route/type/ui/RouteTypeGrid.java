@@ -27,7 +27,7 @@ class RouteTypeGrid extends Grid<RouteTypeResponse> {
     RouteTypeGrid() {
         addColumn(new ComponentRenderer<>((RouteTypeResponse row) -> CrudUi.codePill(row.name(), "—"))).setHeader("Name").setSortable(true)
                 .setComparator(Comparator.comparing(RouteTypeResponse::name, String.CASE_INSENSITIVE_ORDER));
-        addColumn(RouteTypeGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setFlexGrow(2);
+        addColumn(RouteTypeGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(RouteTypeGrid::description).setFlexGrow(2);
         addColumn(item -> format(item.createdDate())).setHeader("Created").setPartNameGenerator(row -> "secondary-cell");
         setEmptyStateText("No route types found");
         setSizeFull();

@@ -39,7 +39,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("authorization-server/roles")
-@PageTitle("Roles")
+@PageTitle("Roles · Identity Edge")
 @Menu(order = 2, icon = "vaadin:shield", title = "Roles")
 class RoleView extends VerticalLayout {
 

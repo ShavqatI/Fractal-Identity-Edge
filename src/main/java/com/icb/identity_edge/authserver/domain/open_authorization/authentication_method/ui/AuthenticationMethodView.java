@@ -35,7 +35,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("authorization-server/authentication-methods")
-@PageTitle("Authentication methods")
+@PageTitle("Authentication methods · Identity Edge")
 @Menu(order = 5, icon = "vaadin:sign-in", title = "Authentication methods")
 class AuthenticationMethodView extends VerticalLayout {
 

@@ -27,7 +27,7 @@ class AuthorizationGrantTypeGrid extends Grid<AuthorizationGrantTypeResponse> {
     AuthorizationGrantTypeGrid() {
         addColumn(new ComponentRenderer<>((AuthorizationGrantTypeResponse row) -> CrudUi.codePill(row.name(), "—"))).setHeader("Name").setSortable(true)
                 .setComparator(Comparator.comparing(AuthorizationGrantTypeResponse::name, String.CASE_INSENSITIVE_ORDER));
-        addColumn(AuthorizationGrantTypeGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setFlexGrow(2);
+        addColumn(AuthorizationGrantTypeGrid::description).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(AuthorizationGrantTypeGrid::description).setFlexGrow(2);
         addColumn(item -> format(item.createdDate())).setHeader("Created").setPartNameGenerator(row -> "secondary-cell");
         setEmptyStateText("No grant types found");
         setSizeFull();

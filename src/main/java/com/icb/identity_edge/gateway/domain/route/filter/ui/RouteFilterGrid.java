@@ -25,7 +25,7 @@ class RouteFilterGrid extends Grid<RouteFilterResponse> {
     RouteFilterGrid() {
         addColumn(new ComponentRenderer<>(item -> CrudUi.codePill(item.filterType() == null ? null : item.filterType().name(), "—"))).setHeader("Type");
         addComponentColumn(RouteFilterGrid::paramsLink).setHeader("Params");
-        addColumn(RouteFilterGrid::params).setHeader("Values").setPartNameGenerator(row -> "mono-cell").setFlexGrow(3);
+        addColumn(RouteFilterGrid::params).setHeader("Values").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(RouteFilterGrid::params).setFlexGrow(3);
         addColumn(item -> item.createdDate() == null ? "" : DATE_TIME.format(item.createdDate())).setHeader("Added").setPartNameGenerator(row -> "secondary-cell");
     }
 

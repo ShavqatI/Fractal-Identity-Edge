@@ -36,7 +36,7 @@ import java.util.Optional;
  */
 @PermitAll
 @Route("gateway/filter-types")
-@PageTitle("Filter types")
+@PageTitle("Filter types (gateway) · Identity Edge")
 @Menu(order = 4, icon = "vaadin:filter", title = "Filter types")
 class FilterTypeView extends VerticalLayout {
 

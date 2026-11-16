@@ -19,7 +19,8 @@ class ClientScopeGrid extends Grid<ClientScopeResponse> {
     ClientScopeGrid() {
         addColumn(new ComponentRenderer<>(item -> CrudUi.codePill(item.scope() == null ? null : item.scope().name(), "—"))).setHeader("Name");
         addColumn(item -> item.scope() == null ? ""
-                : Objects.requireNonNullElse(item.scope().description(), "")).setHeader("Description").setPartNameGenerator(row -> "secondary-cell")
+                : Objects.requireNonNullElse(item.scope().description(), "")).setHeader("Description").setPartNameGenerator(row -> "secondary-cell").setTooltipGenerator(item -> item.scope() == null ? ""
+                : Objects.requireNonNullElse(item.scope().description(), ""))
                 .setFlexGrow(2);
         addColumn(item -> item.createdDate() == null ? "" : DATE_TIME.format(item.createdDate())).setHeader("Added").setPartNameGenerator(row -> "secondary-cell");
     }
