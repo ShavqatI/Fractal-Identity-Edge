@@ -19,7 +19,8 @@ import java.util.Optional;
  * <p>
  * Like the user form, filters and predicates are not edited here: the request always has empty lists, and they are
  * managed on their own pages, opened from the link columns of the Routes page. Path pattern and rewrite path are
- * shown in the grid but are not part of the request.
+ * shown in the grid but are not part of the request. The priority is shown read-only: the gateway ignores it on
+ * create and update.
  */
 class RouteForm extends FormLayout {
 
@@ -32,8 +33,10 @@ class RouteForm extends FormLayout {
         uri.setRequiredIndicatorVisible(true);
         uri.setMaxLength(255);
         uri.setHelperText("Target of the route, e.g. http://ibanking-service:8080 or lb://ibanking");
-        priority.setStepButtonsVisible(true);
-        priority.setHelperText("Lower is matched first");
+        // The gateway ignores the priority sent on create and update (it keeps its own, 1 for new routes), so it is
+        // shown here but not editable.
+        priority.setReadOnly(true);
+        priority.setHelperText("Set on the gateway; it does not accept changes from this console");
         uri.setPrefixComponent(VaadinIcon.SERVER.create());
         priority.setPrefixComponent(VaadinIcon.SORT.create());
         add(uri, priority);
@@ -49,7 +52,7 @@ class RouteForm extends FormLayout {
     /** Fills the form from an existing route, or sets new-route defaults when {@code route} is {@code null}. */
     void setRoute(@Nullable RouteResponse route) {
         uri.setValue(route == null || route.uri() == null ? "" : route.uri());
-        priority.setValue(route == null ? 0 : route.priority());
+        priority.setValue(route == null ? 1 : route.priority());
         enabled.setValue(route == null || Boolean.TRUE.equals(route.enabled()));
     }
 
@@ -69,7 +72,7 @@ class RouteForm extends FormLayout {
     private void updatePreview() {
         CrudUi.fillPreview(preview, VaadinIcon.ARROW_FORWARD.create(),
                 CrudUi.previewUrl(uri.getValue(), "http://service:8080"),
-                CrudUi.statusPill("Priority " + (priority.getValue() == null ? 0 : priority.getValue()), "neutral"),
+                CrudUi.statusPill("Priority " + (priority.getValue() == null ? 1 : priority.getValue()), "neutral"),
                 CrudUi.statusPill(enabled.getValue() ? "Enabled" : "Disabled", enabled.getValue() ? "good" : "neutral"));
     }
 }

@@ -270,9 +270,14 @@ class   UserView extends VerticalLayout {
             } else {
                 userService.update(user.id(), request);
             }
+            // The authorization server unlocks a user on every update; lock it again so editing keeps it locked.
+            boolean relocked = user != null && !user.accountNonLocked();
+            if (relocked) {
+                userService.lockAccount(user.id());
+            }
             dialog.close();
             refresh();
-            showSuccess("User " + request.username() + " saved");
+            showSuccess("User " + request.username() + " saved" + (relocked ? " (still locked)" : ""));
         }, () -> { })));
         save.addThemeVariants(ButtonVariant.PRIMARY);
         var cancel = new Button("Cancel");
