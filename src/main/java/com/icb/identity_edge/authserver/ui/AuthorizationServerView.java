@@ -74,7 +74,6 @@ class AuthorizationServerView extends VerticalLayout implements BeforeEnterObser
     private final CorsConfigService corsConfigService;
     private final AuthenticationContext authenticationContext;
     private final Environment environment;
-    private boolean home;
 
     AuthorizationServerView(UserService userService, RoleService roleService, PermissionService permissionService,
                             ResourceService resourceService, ClientService clientService, ScopeService scopeService,
@@ -98,10 +97,9 @@ class AuthorizationServerView extends VerticalLayout implements BeforeEnterObser
         setWidthFull();
     }
 
-    /** The home page and the section page show the same dashboard, each on its own illustration. */
+    /** Loads the dashboard each time the page is opened (as the home page or the section page). */
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        home = event.getLocation().getPath().isEmpty();
         render();
     }
 
@@ -122,7 +120,7 @@ class AuthorizationServerView extends VerticalLayout implements BeforeEnterObser
         add(DashboardUi.hero("Authorization server",
                 "Single sign-on for the bank's applications: who can sign in, which roles and permissions they "
                         + "hold, and which client applications may ask for tokens.",
-                home ? "home-view" : "authorization-server-view", "Authorization server",
+                "Authorization server",
                 environment.getProperty("api.authorization-base-url"),
                 authenticationContext.getPrincipalName().orElse(""),
                 List.of(users, roles, permissions, resources, clients, scopes, grantTypes, methods, tokenFormats,

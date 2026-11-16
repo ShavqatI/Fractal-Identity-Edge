@@ -120,7 +120,7 @@ class GatewayView extends VerticalLayout implements BeforeEnterObserver {
                 "The entry point to the bank's APIs: routes match incoming requests and forward them to the "
                         + "services behind, with filters and predicates, for the clients and browser origins "
                         + "allowed to call them.",
-                "gateway-view", "API gateway", environment.getProperty("api.gateway-base-url"),
+                "API gateway", environment.getProperty("api.gateway-base-url"),
                 authenticationContext.getPrincipalName().orElse(""),
                 List.of(routes, clients, scopes, grantTypes, methods, origins, filterTypes, predicateTypes,
                         routeTypes, traffic),

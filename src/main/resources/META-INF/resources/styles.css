@@ -329,38 +329,6 @@ vaadin-app-layout::part(drawer) {
     }
 }
 
-/* Home (index) page: its own service illustration as background, text on a card. */
-.home-view {
-    background-color: #1b1240;
-    background-image: url("images/home-background.svg");
-    background-size: cover;
-    background-position: center;
-}
-
-/* Authorization-Server section page (/authorization-server): its own OAuth2 illustration as background. */
-.authorization-server-view {
-    background-color: #22091a;
-    background-image: url("images/authorization-server-background.svg");
-    background-size: cover;
-    background-position: center;
-}
-
-/* Gateway section page: its own gateway illustration as background. */
-.gateway-view {
-    background-color: #14181f;
-    background-image: url("images/gateway-background.svg");
-    background-size: cover;
-    background-position: center;
-}
-
-/* Text card on the illustrated section pages (home, authorization server, gateway). */
-.section-card {
-    background: rgba(255, 255, 255, 0.92);
-    border-radius: 16px;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
-    color: #1a2433;
-}
-
 /* ===== CRUD pages (list view + form dialog). Used by the Roles page; reusable by the other modules. ===== */
 
 .crud-view {
@@ -1147,9 +1115,11 @@ vaadin-grid-cell-content:hover .crud-copy,
     box-sizing: border-box;
 }
 
-/* Banner on the module's illustration (the .home-view / .authorization-server-view / .gateway-view background). */
+/* Banner at the top of a dashboard: a deep gradient in the theme's accent colour. */
 .dash-hero {
     position: relative;
+    background: linear-gradient(135deg, #0b1630 0%, color-mix(in srgb, var(--aura-accent-color) 55%, #0b1630) 60%,
+            color-mix(in srgb, var(--aura-accent-color) 45%, #7c3aed) 100%);
     width: 100%;
     box-sizing: border-box;
     border-radius: 18px;
@@ -1157,13 +1127,6 @@ vaadin-grid-cell-content:hover .crud-copy,
     padding: 2rem 2.25rem 1.5rem;
     color: #fff;
     box-shadow: var(--aura-shadow-s);
-}
-
-.dash-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(5, 12, 28, 0.82) 0%, rgba(5, 12, 28, 0.55) 55%, rgba(5, 12, 28, 0.2) 100%);
 }
 
 .dash-hero-content {

@@ -80,11 +80,11 @@ public final class DashboardUi {
     }
 
     /**
-     * The banner at the top of a dashboard, on the module's illustration ({@code backgroundClass}): title,
+     * The banner at the top of a dashboard, on a gradient in the theme's accent colour: title,
      * description, and the module's live information: whether its server answers (from {@code loads}), its address,
      * the signed-in user and the load time, with a Refresh button.
      */
-    public static Component hero(String title, String description, String backgroundClass, String serverName,
+    public static Component hero(String title, String description, String serverName,
                                  @Nullable String baseUrl, String username, List<Loaded<?>> loads,
                                  Runnable refresh) {
         long loaded = loads.stream().filter(Loaded::ok).count();
@@ -120,7 +120,7 @@ public final class DashboardUi {
         content.setSpacing(false);
 
         var hero = new Div(content);
-        hero.addClassNames("dash-hero", backgroundClass);
+        hero.addClassName("dash-hero");
         return hero;
     }
 
