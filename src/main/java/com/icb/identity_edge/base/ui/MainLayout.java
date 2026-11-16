@@ -4,7 +4,6 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.applayout.AppLayout;
-import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.avatar.AvatarVariant;
 import com.vaadin.flow.component.button.Button;
@@ -26,6 +25,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.Layout;
 import com.vaadin.flow.server.menu.MenuConfiguration;
+import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.menu.MenuEntry;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import jakarta.annotation.security.PermitAll;
@@ -69,8 +69,13 @@ public final class MainLayout extends AppLayout {
             new Group("OAuth 2.0", VaadinIcon.KEY_O, List.of("gateway/clients", "gateway/scopes",
                     "gateway/grant-types", "gateway/authentication-methods")));
 
+    /** Session attribute remembering that the user collapsed the sidebar to the icon rail. */
+    private static final String COLLAPSED_ATTRIBUTE = MainLayout.class.getName() + ".collapsed";
+
     private final AuthenticationContext authenticationContext;
     private final List<SideNav> navs = new ArrayList<>();
+    private final Button sidebarToggle = new Button();
+    private boolean collapsed;
 
     MainLayout(AuthenticationContext authenticationContext) {
         this.authenticationContext = authenticationContext;
@@ -95,6 +100,51 @@ public final class MainLayout extends AppLayout {
         sidebar.setSizeFull();
         sidebar.setFlexGrow(1, scroller);
         addToDrawer(sidebar);
+
+        sidebarToggle.addThemeVariants(ButtonVariant.TERTIARY);
+        sidebarToggle.addClassName("drawer-toggle");
+        sidebarToggle.addClickListener(event -> toggleSidebar());
+        setCollapsed(Boolean.TRUE.equals(VaadinSession.getCurrent().getAttribute(COLLAPSED_ATTRIBUTE)));
+    }
+
+    /**
+     * The sidebar toggle: on a wide screen it collapses the sidebar to an icon rail (or expands it again); on a small
+     * screen, where the sidebar slides over the page, it closes it (the toggle in the page header opens it).
+     */
+    private void toggleSidebar() {
+        if (isOverlay()) {
+            setDrawerOpened(false);
+        } else {
+            setCollapsed(!collapsed);
+        }
+    }
+
+    /**
+     * Collapses the sidebar to a narrow rail of icons (styles.css, {@code .sidebar-collapsed}), or expands it. In the
+     * rail every menu item shows its name as a tooltip, and all sections and groups are open so that every page has
+     * its icon there. The choice is kept for the session.
+     */
+    private void setCollapsed(boolean collapsed) {
+        this.collapsed = collapsed;
+        getElement().getClassList().set("sidebar-collapsed", collapsed);
+        sidebarToggle.setIcon(collapsed ? VaadinIcon.ANGLE_DOUBLE_RIGHT.create() : VaadinIcon.ANGLE_DOUBLE_LEFT.create());
+        sidebarToggle.setTooltipText(collapsed ? "Expand sidebar" : "Collapse sidebar");
+        sidebarToggle.setAriaLabel(collapsed ? "Expand sidebar" : "Collapse sidebar");
+        for (SideNav nav : navs) {
+            if (collapsed) {
+                nav.setExpanded(true);
+            }
+            nav.getItems().forEach(item -> applyRailMode(item, collapsed));
+        }
+        VaadinSession.getCurrent().setAttribute(COLLAPSED_ATTRIBUTE, collapsed);
+    }
+
+    private static void applyRailMode(SideNavItem item, boolean collapsed) {
+        item.setTooltipText(collapsed ? item.getLabel() : null);
+        if (collapsed && !item.getItems().isEmpty()) {
+            item.setExpanded(true);
+        }
+        item.getItems().forEach(child -> applyRailMode(child, collapsed));
     }
 
     /** Logo, application name and the button that collapses the sidebar. */
@@ -110,11 +160,8 @@ public final class MainLayout extends AppLayout {
         text.setPadding(false);
         text.setSpacing(false);
 
-        // Collapses the sidebar. While it is collapsed, the toggle in the page header (CrudUi.pageHeader, ViewTitle) reopens it.
-        var drawerToggle = new DrawerToggle();
-        drawerToggle.addClassName("drawer-toggle");
-
-        var header = new HorizontalLayout(logo, text, drawerToggle);
+        // sidebarToggle (set up in the constructor) collapses the sidebar to an icon rail and expands it again.
+        var header = new HorizontalLayout(logo, text, sidebarToggle);
         header.addClassName("sidebar-brand");
         header.setAlignItems(FlexComponent.Alignment.CENTER);
         header.setWidthFull();
