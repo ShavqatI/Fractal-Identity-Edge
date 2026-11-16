@@ -76,7 +76,7 @@ class RoleView extends VerticalLayout {
         var gridCard = CrudUi.gridCard(createActionBar(), grid);
 
         setSizeFull();
-        add(CrudUi.pageHeader("Roles", count, "Roles group permissions on the authorization server. "
+        add(CrudUi.pageHeader(getClass(), "Roles", count, "Roles group permissions on the authorization server. "
                 + "Assign them to users to grant access to resources."), gridCard);
         setFlexGrow(1, gridCard);
         refresh();

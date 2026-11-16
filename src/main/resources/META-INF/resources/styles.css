@@ -227,14 +227,88 @@ vaadin-app-layout::part(drawer) {
     gap: var(--vaadin-gap-m, 1rem);
 }
 
-.crud-header .view-title h1 {
+/* Page header: menu icon on a tile; breadcrumb, title with count badge and description; actions on the right. */
+.crud-header {
+    gap: 1rem;
+    padding: 0.25rem 0.25rem 0.5rem;
+}
+
+.crud-header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--aura-accent-color) 25%, transparent);
+    background: linear-gradient(135deg,
+            color-mix(in srgb, var(--aura-accent-color) 20%, transparent),
+            color-mix(in srgb, var(--aura-accent-color) 6%, transparent));
+    color: var(--aura-accent-text-color);
+}
+
+.crud-header-icon vaadin-icon {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+
+.crud-header-text {
+    min-width: 0;
+    gap: 0.15rem;
+}
+
+.crud-breadcrumb {
+    gap: 0.3rem;
+    flex-wrap: wrap;
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-xs);
+    font-weight: var(--aura-font-weight-medium);
+}
+
+.crud-breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.crud-breadcrumb a:hover {
+    color: var(--aura-accent-text-color);
+    text-decoration: underline;
+}
+
+.crud-breadcrumb-separator {
+    width: 0.85em;
+    height: 0.85em;
+    opacity: 0.6;
+}
+
+.crud-title-row {
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.crud-header.view-title h1 {
     margin: 0;
+    font-size: 1.5rem;
+    font-weight: var(--aura-font-weight-semibold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
 }
 
 .crud-description {
-    margin: 0 0 0 calc(var(--vaadin-gap-s, 0.5rem));
+    margin: 0;
     color: var(--vaadin-text-color-secondary);
     font-size: var(--aura-font-size-s);
+}
+
+.crud-header-actions {
+    flex: none;
+    align-self: center;
+}
+
+.crud-header vaadin-drawer-toggle {
+    flex: none;
+    margin: 0;
 }
 
 /* Role count next to the title, e.g. "12 roles" or "3 of 12". */
@@ -376,11 +450,6 @@ vaadin-app-layout::part(drawer) {
 
 .status-pill.status-good { --status-color: var(--aura-green-text, var(--aura-green)); }
 .status-pill.status-bad { --status-color: var(--aura-red-text, var(--aura-red)); }
-
-/* Back button next to the title of a child list page. */
-.crud-view > vaadin-horizontal-layout:first-child > vaadin-button {
-    flex: none;
-}
 
 .crud-primary-text {
     font-weight: var(--aura-font-weight-medium);

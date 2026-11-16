@@ -4,6 +4,7 @@ import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -12,6 +13,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
@@ -25,6 +27,7 @@ import com.vaadin.flow.data.provider.ItemCountChangeEvent;
 import com.vaadin.flow.data.provider.ListDataProvider;
 import com.vaadin.flow.data.value.HasValueChangeMode;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 import org.jspecify.annotations.Nullable;
 
@@ -41,23 +44,66 @@ public final class CrudUi {
     }
 
     /**
-     * Page header: the title, a count badge next to it ({@code count}, whose text the page keeps up to date) and a
-     * one-line description below.
+     * Page header of the page {@code view} (a class with {@code @Route}): the page's menu icon on a tile; next to it
+     * the breadcrumb from the menu (e.g. Authorization server › Access control), the title with a count badge
+     * ({@code count}, whose text the page keeps up to date) and a one-line description; {@code actions} (e.g. a Back
+     * button) on the right.
      */
-    public static Component pageHeader(String title, Span count, String description) {
-        count.addClassName("crud-count");
+    public static Component pageHeader(Class<?> view, String title, Span count, String description,
+                                       Component... actions) {
+        Route route = view.getAnnotation(Route.class);
+        String path = route == null ? "" : route.value();
 
-        var titleRow = new HorizontalLayout(new ViewTitle(title), count);
+        var icon = new Div(new Icon(Objects.requireNonNullElse(MainLayout.menuIcon(path), "vaadin:list")));
+        icon.addClassName("crud-header-icon");
+
+        // Reopens the sidebar while it is closed (hidden by view-title.css while it is open).
+        var drawerToggle = new DrawerToggle();
+
+        var heading = new H1(title);
+        count.addClassName("crud-count");
+        var titleRow = new HorizontalLayout(heading, count);
+        titleRow.addClassName("crud-title-row");
         titleRow.setAlignItems(FlexComponent.Alignment.CENTER);
 
         var text = new Paragraph(description);
         text.addClassName("crud-description");
 
-        var header = new VerticalLayout(titleRow, text);
-        header.addClassName("crud-header");
-        header.setPadding(false);
-        header.setSpacing(false);
+        var textColumn = new VerticalLayout(breadcrumb(path), titleRow, text);
+        textColumn.addClassName("crud-header-text");
+        textColumn.setPadding(false);
+        textColumn.setSpacing(false);
+
+        var header = new HorizontalLayout(drawerToggle, icon, textColumn);
+        header.addClassNames("crud-header", "view-title");
+        header.setWidthFull();
+        header.setAlignItems(FlexComponent.Alignment.CENTER);
+        header.expand(textColumn);
+        if (actions.length > 0) {
+            var actionBox = new HorizontalLayout(actions);
+            actionBox.addClassName("crud-header-actions");
+            actionBox.setAlignItems(FlexComponent.Alignment.CENTER);
+            header.add(actionBox);
+        }
         return header;
+    }
+
+    /** Breadcrumb links ("Authorization server › Access control"); groups are plain text. */
+    private static Component breadcrumb(String path) {
+        var trail = new HorizontalLayout();
+        trail.addClassName("crud-breadcrumb");
+        trail.setAlignItems(FlexComponent.Alignment.CENTER);
+        trail.setSpacing(false);
+        for (MainLayout.Crumb crumb : MainLayout.breadcrumb(path)) {
+            if (trail.getComponentCount() > 0) {
+                var separator = VaadinIcon.ANGLE_RIGHT.create();
+                separator.addClassName("crud-breadcrumb-separator");
+                trail.add(separator);
+            }
+            trail.add(crumb.target() == null ? new Span(crumb.label()) : new RouterLink(crumb.label(), crumb.target()));
+        }
+        trail.setVisible(trail.getComponentCount() > 0);
+        return trail;
     }
 
     /** Count badge text: "12 roles", or "3 of 12" while a search hides some. */
@@ -120,7 +166,7 @@ public final class CrudUi {
         styleToolbar(actionBar);
         styleGrid(grid);
         var card = gridCard(actionBar, grid);
-        view.add(pageHeader(title, count, description), card);
+        view.add(pageHeader(view.getClass(), title, count, description), card);
         view.setFlexGrow(1, card);
     }
 

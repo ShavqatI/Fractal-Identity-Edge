@@ -157,8 +157,6 @@ public abstract class ChildListView<T, Q> extends VerticalLayout implements HasU
         }
         title = itemsLabel() + " of " + (name == null ? parentLabel() + " #" + parentId : name);
 
-        var heading = CrudUi.pageHeader(title, count, capitalized(itemsLabel().toLowerCase(Locale.ROOT)) + " that belong to "
-                + (name == null ? "this " + parentLabel() : parentLabel() + " " + name) + ".");
         var back = new Button(backLabel(), VaadinIcon.ARROW_LEFT.create(), e -> getUI().ifPresent(ui -> {
             String route = backRoute();
             if (route == null) {
@@ -168,8 +166,11 @@ public abstract class ChildListView<T, Q> extends VerticalLayout implements HasU
             }
         }));
 
+        var heading = CrudUi.pageHeader(getClass(), title, count,
+                capitalized(itemsLabel().toLowerCase(Locale.ROOT)) + " that belong to "
+                + (name == null ? "this " + parentLabel() : parentLabel() + " " + name) + ".", back);
         header.removeAll();
-        header.add(heading, back);
+        header.add(heading);
         header.setFlexGrow(1, heading);
         // The view is reused when only the parent id changes; start that parent's list without a search.
         search.clear();

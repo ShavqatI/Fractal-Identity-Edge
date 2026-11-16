@@ -110,7 +110,7 @@ public final class MainLayout extends AppLayout {
         text.setPadding(false);
         text.setSpacing(false);
 
-        // Collapses the sidebar. While it is collapsed, the toggle in the page title (ViewTitle) reopens it.
+        // Collapses the sidebar. While it is collapsed, the toggle in the page header (CrudUi.pageHeader, ViewTitle) reopens it.
         var drawerToggle = new DrawerToggle();
         drawerToggle.addClassName("drawer-toggle");
 
@@ -284,6 +284,57 @@ public final class MainLayout extends AppLayout {
         children.getOrDefault(normalizePath(entry.path()), List.of()).forEach(child ->
                 item.addItem(createItem(entries.get(child), entries.get(child).title(), children, entries)));
         return item;
+    }
+
+    /** One step of a page's breadcrumb: a label, and the page it links to ({@code null} for a menu group). */
+    record Crumb(String label, @Nullable Class<? extends Component> target) {
+    }
+
+    /**
+     * The breadcrumb of the page at {@code path} (e.g. {@code gateway/routes/filters}), from the menu: its section,
+     * the menu groups and the menu entries above it (e.g. API gateway › Routing › Routes). The page itself is not
+     * included.
+     */
+    static List<Crumb> breadcrumb(String path) {
+        var entries = menuEntriesByPath();
+        var crumbs = new ArrayList<Crumb>();
+        String prefix = "";
+        for (String part : normalizePath(path).split("/")) {
+            prefix = prefix.isEmpty() ? part : prefix + "/" + part;
+            MenuEntry entry = entries.get(prefix);
+            if (entry == null) {
+                continue;
+            }
+            String entryPath = prefix;
+            GROUPS.stream().filter(group -> group.paths().contains(entryPath)).findFirst()
+                    .ifPresent(group -> crumbs.add(new Crumb(group.label(), null)));
+            if (!prefix.equals(normalizePath(path))) {
+                String label = prefix.contains("/") ? entry.title() : SECTION_LABELS.getOrDefault(prefix, entry.title());
+                crumbs.add(new Crumb(label, entry.menuClass()));
+            }
+        }
+        return crumbs;
+    }
+
+    /** Menu icon of the page at {@code path}, or of the closest menu entry above it (a child page has none). */
+    static @Nullable String menuIcon(String path) {
+        var entries = menuEntriesByPath();
+        String candidate = normalizePath(path);
+        while (!candidate.isEmpty()) {
+            MenuEntry entry = entries.get(candidate);
+            if (entry != null && entry.icon() != null) {
+                return entry.icon();
+            }
+            int slash = candidate.lastIndexOf('/');
+            candidate = slash < 0 ? "" : candidate.substring(0, slash);
+        }
+        return null;
+    }
+
+    private static Map<String, MenuEntry> menuEntriesByPath() {
+        var entries = new LinkedHashMap<String, MenuEntry>();
+        MenuConfiguration.getMenuEntries().forEach(entry -> entries.put(normalizePath(entry.path()), entry));
+        return entries;
     }
 
     private static Component icon(String icon) {

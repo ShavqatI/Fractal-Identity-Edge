@@ -80,7 +80,7 @@ class PermissionView extends VerticalLayout {
         var gridCard = CrudUi.gridCard(createActionBar(), grid);
 
         setSizeFull();
-        add(CrudUi.pageHeader("Permissions", count, "Permissions decide which role may call which resource "
+        add(CrudUi.pageHeader(getClass(), "Permissions", count, "Permissions decide which role may call which resource "
                 + "(HTTP method and URL) through the authorization server."), gridCard);
         setFlexGrow(1, gridCard);
         refresh();
