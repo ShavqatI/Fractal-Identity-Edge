@@ -1,8 +1,7 @@
-# NOTE: paths assumed from the gateway's api/v1/<resource> pattern (route.yml has no type endpoints);
-# adjust to the gateway's real endpoints.
+# Paths match the gateway's FilterTypeController, PredicateTypeController and RouteTypeController.
 gateway:
   filter-type:
-    base-url: "${api.gateway-base-url}api/v1/filter-type"
+    base-url: "${api.gateway-base-url}api/v1/route/filter-type"
     create:
       url: "${gateway.filter-type.base-url}"
       method: POST
@@ -22,7 +21,7 @@ gateway:
       url: "${gateway.filter-type.base-url}/%s"
       method: DELETE
   predicate-type:
-    base-url: "${api.gateway-base-url}api/v1/predicate-type"
+    base-url: "${api.gateway-base-url}api/v1/route/predicate-type"
     create:
       url: "${gateway.predicate-type.base-url}"
       method: POST
@@ -42,7 +41,7 @@ gateway:
       url: "${gateway.predicate-type.base-url}/%s"
       method: DELETE
   route-type:
-    base-url: "${api.gateway-base-url}api/v1/route-type"
+    base-url: "${api.gateway-base-url}api/v1/route/type"
     create:
       url: "${gateway.route-type.base-url}"
       method: POST
