@@ -1,12 +1,4 @@
 # Production profile.
-spring:
-  jpa:
-    # Currently backed by in-memory H2, so the schema must be created on startup.
-    # Switch to `validate` (with Flyway managing the schema) once a real database is configured.
-    hibernate:
-      ddl-auto: update
-    open-in-view: false
-
 vaadin:
   launch-browser: false
 
