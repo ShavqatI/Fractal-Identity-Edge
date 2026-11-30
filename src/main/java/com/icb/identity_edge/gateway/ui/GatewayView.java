@@ -1,6 +1,5 @@
 package com.icb.identity_edge.gateway.ui;
 
-import com.icb.identity_edge.base.ui.CrudUi;
 import com.icb.identity_edge.base.ui.DashboardUi;
 import com.icb.identity_edge.base.ui.DashboardUi.Loaded;
 import com.icb.identity_edge.base.ui.DashboardUi.Segment;
@@ -22,11 +21,8 @@ import com.icb.identity_edge.gateway.domain.route.predicate.type.PredicateTypeSe
 import com.icb.identity_edge.gateway.domain.route.predicate.type.dto.PredicateTypeResponse;
 import com.icb.identity_edge.gateway.domain.route.type.RouteTypeService;
 import com.icb.identity_edge.gateway.domain.route.type.dto.RouteTypeResponse;
-import com.icb.identity_edge.gateway.domain.traffic_log.TrafficLogService;
-import com.icb.identity_edge.gateway.domain.traffic_log.dto.TrafficLogResponse;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -39,8 +35,6 @@ import jakarta.annotation.security.PermitAll;
 import org.springframework.core.env.Environment;
 
 import java.net.URI;
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -50,8 +44,8 @@ import java.util.stream.Collectors;
 
 /**
  * Dashboard of the API gateway: a banner with the gateway's live status, a tile per list (routes, clients, OAuth
- * lookups, CORS, filter/predicate/route types, traffic) with its count and a detail, and panels with what needs
- * attention, routes per target service, and the traffic of the last 24 hours. Every tile and row links to the page
+ * lookups, CORS, filter/predicate/route types) with its count and a detail, and panels with what needs
+ * attention, coverage and routes per target service. Every tile and row links to the page
  * where it is managed. Lists the gateway has no endpoint for show "Not available" on their tile.
  */
 @PermitAll
@@ -71,7 +65,6 @@ class GatewayView extends VerticalLayout implements BeforeEnterObserver {
     private final FilterTypeService filterTypeService;
     private final PredicateTypeService predicateTypeService;
     private final RouteTypeService routeTypeService;
-    private final TrafficLogService trafficLogService;
     private final AuthenticationContext authenticationContext;
     private final Environment environment;
 
@@ -79,8 +72,7 @@ class GatewayView extends VerticalLayout implements BeforeEnterObserver {
                 AuthorizationGrantTypeService grantTypeService,
                 AuthenticationMethodService authenticationMethodService, CorsConfigService corsConfigService,
                 FilterTypeService filterTypeService, PredicateTypeService predicateTypeService,
-                RouteTypeService routeTypeService, TrafficLogService trafficLogService,
-                AuthenticationContext authenticationContext, Environment environment) {
+                RouteTypeService routeTypeService, AuthenticationContext authenticationContext, Environment environment) {
         this.routeService = routeService;
         this.clientService = clientService;
         this.scopeService = scopeService;
@@ -90,7 +82,6 @@ class GatewayView extends VerticalLayout implements BeforeEnterObserver {
         this.filterTypeService = filterTypeService;
         this.predicateTypeService = predicateTypeService;
         this.routeTypeService = routeTypeService;
-        this.trafficLogService = trafficLogService;
         this.authenticationContext = authenticationContext;
         this.environment = environment;
         addClassName("dash-view");
@@ -114,7 +105,6 @@ class GatewayView extends VerticalLayout implements BeforeEnterObserver {
         Loaded<PredicateTypeResponse> predicateTypes =
                 Loaded.ofFlux("predicate types", predicateTypeService::findAll);
         Loaded<RouteTypeResponse> routeTypes = Loaded.ofFlux("route types", routeTypeService::findAll);
-        Loaded<TrafficLogResponse> traffic = Loaded.ofFlux("traffic log", trafficLogService::findAll);
 
         removeAll();
         add(DashboardUi.hero("API gateway",
@@ -124,15 +114,11 @@ class GatewayView extends VerticalLayout implements BeforeEnterObserver {
                 "API gateway", environment.getProperty("api.gateway-base-url"),
                 authenticationContext.getPrincipalName().orElse(""),
                 List.of(routes, clients, scopes, grantTypes, methods, origins, filterTypes, predicateTypes,
-                        routeTypes, traffic),
+                        routeTypes),
                 this::render));
 
         int filters = routes.items().stream().mapToInt(route -> size(route.filters())).sum();
         int predicates = routes.items().stream().mapToInt(route -> size(route.predicates())).sum();
-        List<TrafficLogResponse> lastDay = traffic.items().stream()
-                .filter(log -> log.requestTimestamp() != null
-                        && log.requestTimestamp().isAfter(LocalDateTime.now().minusDays(1)))
-                .toList();
 
         // Status splits: the parts of a tile do not overlap (a locked client counts as locked, not also disabled).
         long enabledRoutes = count(routes, route -> Boolean.TRUE.equals(route.enabled()));
@@ -163,12 +149,10 @@ class GatewayView extends VerticalLayout implements BeforeEnterObserver {
         var edge = DashboardUi.section("Edge",
                 DashboardUi.tile(VaadinIcon.GLOBE, "CORS origins", origins, "", BASE + "cors",
                         new Segment("active", activeOrigins, "good"),
-                        new Segment("inactive", origins.count() - activeOrigins, "neutral")),
-                DashboardUi.tile(VaadinIcon.CHART_TIMELINE, "Traffic log", traffic,
-                        DashboardUi.compact(lastDay.size()) + " requests in the last 24 h", BASE + "traffic-logs"));
+                        new Segment("inactive", origins.count() - activeOrigins, "neutral")));
 
         var panels = new Div(attentionPanel(routes, clients, origins), coveragePanel(routes, clients),
-                targetsPanel(routes), trafficPanel(traffic, lastDay));
+                targetsPanel(routes));
         panels.addClassName("dash-panels");
 
         add(routing, oauth, edge, chartsOf(routes, clients), panels);
@@ -255,40 +239,6 @@ class GatewayView extends VerticalLayout implements BeforeEnterObserver {
                 .toArray(Component[]::new);
         return DashboardUi.panel("Routes per service", "Routes", BASE + "routes",
                 rows.length == 0 ? new Component[] {DashboardUi.note("No routes yet.")} : rows);
-    }
-
-    /** Traffic of the last 24 hours: number of requests, average duration and the most called URIs. */
-    private static Component trafficPanel(Loaded<TrafficLogResponse> traffic, List<TrafficLogResponse> lastDay) {
-        if (!traffic.ok()) {
-            return DashboardUi.panel("Traffic, last 24 hours", "Traffic log", BASE + "traffic-logs",
-                    DashboardUi.note("The traffic log is not available: " + traffic.problem() + "."));
-        }
-        if (lastDay.isEmpty()) {
-            return DashboardUi.panel("Traffic, last 24 hours", "Traffic log", BASE + "traffic-logs",
-                    DashboardUi.note("No requests in the last 24 hours."));
-        }
-        double averageMs = lastDay.stream()
-                .filter(log -> log.requestTimestamp() != null && log.responseTimestamp() != null)
-                .mapToLong(log -> Duration.between(log.requestTimestamp(), log.responseTimestamp()).toMillis())
-                .average().orElse(0);
-        var summary = new Span(lastDay.size() + " requests · average " + Math.round(averageMs) + " ms");
-        summary.addClassName("dash-row-label");
-        var summaryRow = new Div(CrudUi.statusPill("24 h", "neutral"), summary);
-        summaryRow.addClassNames("dash-row", "dash-row-static");
-
-        Map<String, Long> perUri = lastDay.stream()
-                .collect(Collectors.groupingBy(log -> Objects.requireNonNullElse(log.uri(), "?"),
-                        Collectors.counting()));
-        int max = perUri.values().stream().mapToInt(Long::intValue).max().orElse(0);
-        var rows = new ArrayList<Component>();
-        rows.add(summaryRow);
-        perUri.entrySet().stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                .limit(6)
-                .forEach(entry -> rows.add(DashboardUi.bar(entry.getKey(), entry.getValue().intValue(), max,
-                        BASE + "traffic-logs")));
-        return DashboardUi.panel("Traffic, last 24 hours", "Traffic log", BASE + "traffic-logs",
-                rows.toArray(Component[]::new));
     }
 
     /** The service a route forwards to: the host of its URI (e.g. "ibanking-service"), or the URI itself. */
