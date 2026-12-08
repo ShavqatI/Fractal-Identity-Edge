@@ -51,3 +51,20 @@ authorization-server:
         delete:
           url: "${authorization-server.authorization.user.role.base-url}/%s"
           method: DELETE
+      federated-identity:
+        base-url: "${authorization-server.authorization.user.base-url}/%s/federated-identity"
+        create:
+          url: "${authorization-server.authorization.user.federated-identity.base-url}"
+          method: POST
+        get-all:
+          url: "${authorization-server.authorization.user.federated-identity.base-url}"
+          method: GET
+        get-by-id:
+          url: "${authorization-server.authorization.user.federated-identity.base-url}/%s"
+          method: GET
+        update:
+          url: "${authorization-server.authorization.user.federated-identity.base-url}/%s"
+          method: PUT
+        delete:
+          url: "${authorization-server.authorization.user.federated-identity.base-url}/%s"
+          method: DELETE

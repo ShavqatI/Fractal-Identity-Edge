@@ -92,7 +92,7 @@ class   UserView extends VerticalLayout {
     /** The action panel above the grid. All actions except Add need a selected user. */
     private HorizontalLayout createActionBar() {
         var search = new TextField();
-        search.setPlaceholder("Search by username or role");
+        search.setPlaceholder("Search by username, role or provider");
         search.setPrefixComponent(VaadinIcon.SEARCH.create());
         search.setClearButtonVisible(true);
         search.setValueChangeMode(ValueChangeMode.LAZY);

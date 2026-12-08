@@ -21,7 +21,7 @@ class UserFormTest {
     private final Checkbox changeRequired = field(form, Checkbox.class, "Require password change on next login");
 
     private static UserResponse user(String name) {
-        return new UserResponse(7L, name, true, true, true, true, List.of(), LocalDateTime.now(), null);
+        return new UserResponse(7L, name, true, true, true, true, List.of(), List.of(), LocalDateTime.now(), null);
     }
 
     @Test

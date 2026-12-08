@@ -1,6 +1,8 @@
 package com.icb.identity_edge.authserver.domain.authorization.user.ui;
 
 import com.icb.identity_edge.authserver.domain.authorization.user.dto.UserResponse;
+import com.icb.identity_edge.authserver.domain.authorization.user.federated_identity.dto.FederatedIdentityResponse;
+import com.icb.identity_edge.authserver.domain.authorization.user.federated_identity.ui.FederatedIdentityView;
 import com.icb.identity_edge.authserver.domain.authorization.user.role.dto.UserRoleResponse;
 import com.icb.identity_edge.authserver.domain.authorization.user.role.ui.UserRoleView;
 import com.icb.identity_edge.base.ui.CrudUi;
@@ -21,7 +23,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * Grid listing users.
+ * Grid listing users, with links to each user's roles and federated identities.
  */
 class UserGrid extends Grid<UserResponse> {
 
@@ -36,6 +38,7 @@ class UserGrid extends Grid<UserResponse> {
         addColumn(new ComponentRenderer<>(user -> CrudUi.locked(!user.accountNonLocked()))).setHeader("Locked").setSortable(true)
                 .setComparator(Comparator.comparing(UserResponse::accountNonLocked));
         addComponentColumn(UserGrid::rolesLink).setHeader("Roles");
+        addComponentColumn(UserGrid::federatedIdentitiesLink).setHeader("Federated identities");
         addColumn(user -> format(user.createdDate())).setHeader("Created").setPartNameGenerator(row -> "secondary-cell");
         addColumn(user -> format(user.updatedDate())).setHeader("Updated").setPartNameGenerator(row -> "secondary-cell");
         setEmptyStateText("No users found");
@@ -50,7 +53,7 @@ class UserGrid extends Grid<UserResponse> {
         return dataView;
     }
 
-    /** Shows only users whose username or role codes contain {@code text} (ignoring case); blank shows all. */
+    /** Shows only users whose username, role codes or registration ids contain {@code text} (ignoring case); blank shows all. */
     void search(String text) {
         searchText = text.strip().toLowerCase(Locale.ROOT);
         // A selected user that is filtered out must not stay the target of the actions.
@@ -61,7 +64,25 @@ class UserGrid extends Grid<UserResponse> {
     private boolean matches(UserResponse user) {
         return searchText.isEmpty()
                 || user.username().toLowerCase(Locale.ROOT).contains(searchText)
-                || roleCodes(user).toLowerCase(Locale.ROOT).contains(searchText);
+                || roleCodes(user).toLowerCase(Locale.ROOT).contains(searchText)
+                || registrationIds(user).toLowerCase(Locale.ROOT).contains(searchText);
+    }
+
+    /**
+     * Link to the user's federated identities page ({@code authorization-server/users/federated-identities/{userId}}):
+     * a chip with the number of linked identities (their registration ids on hover), or a dashed "Add" chip.
+     */
+    private static RouterLink federatedIdentitiesLink(UserResponse user) {
+        int count = Objects.requireNonNullElse(user.federatedIdentities(), List.<FederatedIdentityResponse>of()).size();
+        return CrudUi.countLink(new RouterLink("", FederatedIdentityView.class, user.id()), count,
+                registrationIds(user));
+    }
+
+    private static String registrationIds(UserResponse user) {
+        List<FederatedIdentityResponse> identities = Objects.requireNonNullElse(user.federatedIdentities(), List.of());
+        return identities.stream()
+                .map(FederatedIdentityResponse::registrationId)
+                .collect(Collectors.joining(", "));
     }
 
     /**
