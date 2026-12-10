@@ -15,5 +15,7 @@ public interface ClientService {
 
     void resetSecret(Long id, ResetSecretRequest dto);
     void changeSecret(Long id, ChangeSecretRequest dto);
+    void lock(Long id);
+    void unlock(Long id);
 
 }

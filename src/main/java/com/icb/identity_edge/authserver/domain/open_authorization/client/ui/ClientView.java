@@ -36,7 +36,7 @@ import java.util.Optional;
 
 /**
  * Clients page, built like the Users page: an action bar above a {@link ClientGrid}. Add opens an empty
- * {@link ClientForm}; Edit, Delete, Reset secret and Change secret work on the client selected in the grid, by its id.
+ * {@link ClientForm}; Edit, Delete, Reset secret, Change secret and Lock/Unlock work on the client selected in the grid, by its id.
  * The client's lists open from the link columns. Every change is sent through {@link ClientService}.
  */
 @PermitAll
@@ -53,13 +53,15 @@ class ClientView extends VerticalLayout {
     private final Button addButton = new Button("Add", VaadinIcon.PLUS.create(), event -> openForm(null));
     private final Button editButton = new Button("Edit", VaadinIcon.EDIT.create(), event -> editSelected());
     private final Button deleteButton = new Button("Delete", VaadinIcon.TRASH.create(), event -> deleteSelected());
-    /** "More" menu on the row-action segment: the secret actions on the selected client. */
+    /** "More" menu on the row-action segment: the secret and lock actions on the selected client. */
     private final MenuBar moreMenu = new MenuBar();
     private final MenuItem moreItem = moreMenu.addItem(CrudUi.menuLabel(VaadinIcon.ELLIPSIS_DOTS_H, "More"));
     private final MenuItem resetSecretItem = moreItem.getSubMenu()
             .addItem(CrudUi.menuLabel(VaadinIcon.KEY, "Reset secret"), event -> resetSecretOfSelected());
     private final MenuItem changeSecretItem = moreItem.getSubMenu()
             .addItem(CrudUi.menuLabel(VaadinIcon.PASSWORD, "Change secret"), event -> changeSecretOfSelected());
+    private final MenuItem lockItem = moreItem.getSubMenu()
+            .addItem(CrudUi.menuLabel(VaadinIcon.LOCK, "Lock"), event -> toggleLockOfSelected());
     private final Button refreshButton = CrudUi.refreshButton(event -> refresh());
 
     ClientView(ClientService clientService) {
@@ -69,7 +71,7 @@ class ClientView extends VerticalLayout {
         deleteButton.addThemeVariants(ButtonVariant.ERROR);
         moreMenu.addThemeVariants(MenuBarVariant.TERTIARY);
         moreMenu.addClassName(CrudUi.ROW_ACTION);
-        moreMenu.setTooltipText(moreItem, "Secret actions");
+        moreMenu.setTooltipText(moreItem, "Secret and lock actions");
 
         grid.setSelectionMode(Grid.SelectionMode.SINGLE);
         grid.addSelectionListener(event -> updateActionBar());
@@ -107,9 +109,34 @@ class ClientView extends VerticalLayout {
     }
 
     private void updateActionBar() {
-        boolean selected = selectedClient().isPresent();
+        Optional<ClientResponse> client = selectedClient();
+        boolean selected = client.isPresent();
         List.of(editButton, deleteButton).forEach(button -> button.setEnabled(selected));
-        List.of(moreItem, resetSecretItem, changeSecretItem).forEach(item -> item.setEnabled(selected));
+        List.of(moreItem, resetSecretItem, changeSecretItem, lockItem).forEach(item -> item.setEnabled(selected));
+        boolean locked = client.map(c -> !c.accountNonLocked()).orElse(false);
+        lockItem.removeAll();
+        lockItem.add(CrudUi.menuLabel(locked ? VaadinIcon.UNLOCK : VaadinIcon.LOCK, locked ? "Unlock" : "Lock"));
+    }
+
+    /** Locks the selected client, or unlocks it (which also clears its failed authentication attempts). */
+    private void toggleLockOfSelected() {
+        selectedClient().ifPresent(client -> {
+            boolean locked = !client.accountNonLocked();
+            String action = locked ? "Unlock" : "Lock";
+            var confirm = CrudUi.confirmDialog(action + " client " + client.name() + "?",
+                    locked ? "The client will be able to get tokens again, and its failed attempts are cleared."
+                            : "The client will not be able to get tokens.",
+                    action, event -> call(action.toLowerCase() + " client", () -> {
+                        if (locked) {
+                            clientService.unlock(client.id());
+                        } else {
+                            clientService.lock(client.id());
+                        }
+                        refresh();
+                        showSuccess("Client " + client.name() + (locked ? " unlocked" : " locked"));
+                    }, () -> { }));
+            confirm.open();
+        });
     }
 
     private Optional<ClientResponse> selectedClient() {

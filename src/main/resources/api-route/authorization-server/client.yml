@@ -26,6 +26,12 @@ authorization-server:
       change-secret:
         url: "${authorization-server.open-authorization.client.base-url}/change-secret/%s"
         method: PUT
+      lock:
+        url: "${authorization-server.open-authorization.client.base-url}/lock/%s"
+        method: PUT
+      unlock:
+        url: "${authorization-server.open-authorization.client.base-url}/unlock/%s"
+        method: PUT
       authentication-method:
         base-url: "${authorization-server.open-authorization.client.base-url}/%s/authentication-method"
         create:

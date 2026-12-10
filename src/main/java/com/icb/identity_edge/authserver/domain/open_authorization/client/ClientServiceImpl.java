@@ -74,6 +74,17 @@ class ClientServiceImpl implements ClientService {
         request("change-secret", id).contentType(MediaType.APPLICATION_JSON).body(dto).retrieve().toBodilessEntity();
     }
 
+    @Override
+    public void lock(Long id) {
+        request("lock", id).retrieve().toBodilessEntity();
+    }
+
+    /** Also clears the client's failed authentication attempts and any temporary lock on the server. */
+    @Override
+    public void unlock(Long id) {
+        request("unlock", id).retrieve().toBodilessEntity();
+    }
+
     /** Starts a request for {@code operation}; {@code args} fill the {@code %s} placeholders of its URL. */
     private RestClient.RequestBodySpec request(String operation, Object... args) {
         String url = environment.getRequiredProperty(ROUTE + operation + ".url");
