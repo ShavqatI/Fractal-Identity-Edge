@@ -1,0 +1,7 @@
+authorization-server:
+  authorization:
+    jwk:
+      base-url: "${api.authorization-base-url}api/v1/authorization/jwk"
+      generate:
+        url: "${authorization-server.authorization.jwk.base-url}/generate"
+        method: POST

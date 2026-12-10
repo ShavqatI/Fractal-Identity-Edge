@@ -17,6 +17,7 @@ spring:
       - classpath:api-route/authorization-server/authorization-grant-type.yml
       - classpath:api-route/authorization-server/client.yml
       - classpath:api-route/authorization-server/cors-config.yml
+      - classpath:api-route/authorization-server/jwk.yml
       - classpath:api-route/authorization-server/permission.yml
       - classpath:api-route/authorization-server/resource.yml
       - classpath:api-route/authorization-server/role.yml
