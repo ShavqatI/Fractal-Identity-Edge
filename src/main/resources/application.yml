@@ -12,6 +12,7 @@ spring:
     import:
       - classpath:api-route-config.yaml
       - classpath:api-route/authorization-server/access-decision.yml
+      - classpath:api-route/authorization-server/auth-session.yml
       - classpath:api-route/authorization-server/authentication-method.yml
       - classpath:api-route/authorization-server/authentication.yml
       - classpath:api-route/authorization-server/authorization-grant-type.yml

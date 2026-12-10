@@ -1,0 +1,10 @@
+authorization-server:
+  authorization:
+    auth-session:
+      base-url: "${api.authorization-base-url}api/v1/authorization/auth-session"
+      get-all:
+        url: "${authorization-server.authorization.auth-session.base-url}"
+        method: GET
+      get-by-id:
+        url: "${authorization-server.authorization.auth-session.base-url}/%s"
+        method: GET
