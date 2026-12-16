@@ -3,6 +3,8 @@ package com.icb.identity_edge.gateway.domain.route.ui;
 import com.icb.identity_edge.base.ui.CrudUi;
 import com.icb.identity_edge.gateway.domain.route.RouteService;
 import com.icb.identity_edge.gateway.domain.route.dto.RouteResponse;
+import com.icb.identity_edge.gateway.domain.route.filter.type.FilterTypeService;
+import com.icb.identity_edge.gateway.domain.route.predicate.type.PredicateTypeService;
 import com.icb.identity_edge.gateway.domain.route.type.RouteTypeService;
 import com.icb.identity_edge.gateway.domain.route.type.dto.RouteTypeResponse;
 import com.vaadin.flow.component.button.Button;
@@ -46,6 +48,8 @@ class RouteView extends VerticalLayout {
 
     private final RouteService routeService;
     private final RouteTypeService routeTypeService;
+    private final PredicateTypeService predicateTypeService;
+    private final FilterTypeService filterTypeService;
     private final RouteGrid grid = new RouteGrid();
 
     private final Button addButton = new Button("Add", VaadinIcon.PLUS.create(), event -> openForm(null));
@@ -53,9 +57,12 @@ class RouteView extends VerticalLayout {
     private final Button deleteButton = new Button("Delete", VaadinIcon.TRASH.create(), event -> deleteSelected());
     private final Button refreshButton = CrudUi.refreshButton(event -> refresh());
 
-    RouteView(RouteService routeService, RouteTypeService routeTypeService) {
+    RouteView(RouteService routeService, RouteTypeService routeTypeService, PredicateTypeService predicateTypeService,
+              FilterTypeService filterTypeService) {
         this.routeService = routeService;
         this.routeTypeService = routeTypeService;
+        this.predicateTypeService = predicateTypeService;
+        this.filterTypeService = filterTypeService;
 
         addButton.addThemeVariants(ButtonVariant.PRIMARY);
         deleteButton.addThemeVariants(ButtonVariant.ERROR);
@@ -145,8 +152,26 @@ class RouteView extends VerticalLayout {
                 Objects.requireNonNullElse(routeTypeService.findAll().collectList().block(), List.of())), () -> { });
     }
 
+    /**
+     * The predicate and filter types a new route's rows offer. When they cannot be loaded the form still opens,
+     * without those rows; predicates and filters can be added afterwards on the route's pages.
+     */
+    private RouteForm.Choices loadChoices() {
+        try {
+            return new RouteForm.Choices(
+                    Objects.requireNonNullElse(predicateTypeService.findAll().collectList().block(), List.of()),
+                    Objects.requireNonNullElse(filterTypeService.findAll().collectList().block(), List.of()));
+        } catch (RestClientException e) {
+            log.warn("Failed to load predicate and filter types", e);
+            Notification.show("Could not load predicate or filter types. Create the route and add them on its pages.",
+                    5000, Notification.Position.BOTTOM_END).addThemeVariants(NotificationVariant.WARNING);
+            return RouteForm.Choices.NONE;
+        }
+    }
+
     private void openForm(@Nullable RouteResponse route, List<RouteTypeResponse> routeTypes) {
-        var form = new RouteForm(routeTypes);
+        // Predicates and filters are only added for a new route (see RouteForm), so only then are their types loaded.
+        var form = new RouteForm(routeTypes, route == null ? loadChoices() : RouteForm.Choices.NONE);
         form.setRoute(route);
 
         var dialog = new Dialog(route == null ? "New route" : "Edit route " + name(route));
