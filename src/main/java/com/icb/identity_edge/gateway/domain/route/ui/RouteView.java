@@ -177,6 +177,10 @@ class RouteView extends VerticalLayout {
         var dialog = new Dialog(route == null ? "New route" : "Edit route " + name(route));
         CrudUi.styleDialog(dialog, "vaadin:road-branches", route == null ? "Create a new route."
                 : "Change the details of this route.");
+        if (route == null) {
+            // Room for the predicate and filter cards, with key and value side by side.
+            dialog.setWidth("52rem");
+        }
         dialog.add(form);
 
         var save = new Button("Save", VaadinIcon.CHECK.create(), event -> form.toRequest().ifPresent(request -> call("save route", () -> {
