@@ -3,6 +3,8 @@ package com.icb.identity_edge.gateway.domain.route.ui;
 import com.icb.identity_edge.base.ui.CrudUi;
 import com.icb.identity_edge.gateway.domain.route.RouteService;
 import com.icb.identity_edge.gateway.domain.route.dto.RouteResponse;
+import com.icb.identity_edge.gateway.domain.route.type.RouteTypeService;
+import com.icb.identity_edge.gateway.domain.route.type.dto.RouteTypeResponse;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -43,6 +45,7 @@ class RouteView extends VerticalLayout {
     private static final Logger log = LoggerFactory.getLogger(RouteView.class);
 
     private final RouteService routeService;
+    private final RouteTypeService routeTypeService;
     private final RouteGrid grid = new RouteGrid();
 
     private final Button addButton = new Button("Add", VaadinIcon.PLUS.create(), event -> openForm(null));
@@ -50,8 +53,9 @@ class RouteView extends VerticalLayout {
     private final Button deleteButton = new Button("Delete", VaadinIcon.TRASH.create(), event -> deleteSelected());
     private final Button refreshButton = CrudUi.refreshButton(event -> refresh());
 
-    RouteView(RouteService routeService) {
+    RouteView(RouteService routeService, RouteTypeService routeTypeService) {
         this.routeService = routeService;
+        this.routeTypeService = routeTypeService;
 
         addButton.addThemeVariants(ButtonVariant.PRIMARY);
         deleteButton.addThemeVariants(ButtonVariant.ERROR);
@@ -72,7 +76,7 @@ class RouteView extends VerticalLayout {
     /** The CRUD panel above the grid. Edit and Delete are enabled only while a route is selected. */
     private HorizontalLayout createActionBar() {
         var search = new TextField();
-        search.setPlaceholder("Search by path, URI or rewrite path");
+        search.setPlaceholder("Search by path, URI, rewrite path or type");
         search.setPrefixComponent(VaadinIcon.SEARCH.create());
         search.setClearButtonVisible(true);
         search.setValueChangeMode(ValueChangeMode.LAZY);
@@ -132,9 +136,17 @@ class RouteView extends VerticalLayout {
         });
     }
 
-    /** Opens the form for a new route ({@code route} is {@code null}) or for editing {@code route}. */
+    /**
+     * Opens the form for a new route ({@code route} is {@code null}) or for editing {@code route}. Loads the route
+     * types first, for the type picker; when they cannot be loaded, the form is not opened.
+     */
     private void openForm(@Nullable RouteResponse route) {
-        var form = new RouteForm();
+        call("load route types", () -> openForm(route,
+                Objects.requireNonNullElse(routeTypeService.findAll().collectList().block(), List.of())), () -> { });
+    }
+
+    private void openForm(@Nullable RouteResponse route, List<RouteTypeResponse> routeTypes) {
+        var form = new RouteForm(routeTypes);
         form.setRoute(route);
 
         var dialog = new Dialog(route == null ? "New route" : "Edit route " + name(route));

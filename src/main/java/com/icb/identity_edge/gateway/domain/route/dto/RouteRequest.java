@@ -9,6 +9,7 @@ public record RouteRequest(
         String uri,
         Boolean enabled,
         Integer priority,
+        Long routeTypeId,
         List<RouteFilterRequest> filters,
         List<RoutePredicateRequest> predicates
 ) {}

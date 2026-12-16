@@ -39,6 +39,8 @@ class RouteGrid extends Grid<RouteResponse> {
         addColumn(route -> text(route.uri())).setHeader("URI").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(route -> text(route.uri())).setSortable(true).setFlexGrow(2)
                 .setComparator(Comparator.comparing(route -> text(route.uri())));
         addColumn(route -> text(route.rewritePath())).setHeader("Rewrite path").setPartNameGenerator(row -> "mono-cell").setTooltipGenerator(route -> text(route.rewritePath())).setFlexGrow(2);
+        addColumn(new ComponentRenderer<>(route -> CrudUi.codePill(typeName(route), "—"))).setHeader("Type")
+                .setSortable(true).setComparator(Comparator.comparing(RouteGrid::typeName));
         addColumn(new ComponentRenderer<>(route -> CrudUi.yesNo(Boolean.TRUE.equals(route.enabled())))).setHeader("Enabled");
         addColumn(route -> route.priority() == null ? "" : route.priority().toString()).setHeader("Priority")
                 .setSortable(true).setComparator(Comparator.comparing(RouteResponse::priority,
@@ -62,7 +64,7 @@ class RouteGrid extends Grid<RouteResponse> {
         return dataView;
     }
 
-    /** Shows only routes whose path pattern, URI or rewrite path contains {@code text}; blank shows all. */
+    /** Shows only routes whose path pattern, URI, rewrite path or route type name contains {@code text}; blank shows all. */
     void search(String text) {
         searchText = text.strip().toLowerCase(Locale.ROOT);
         // A selected route that is filtered out must not stay the target of Edit or Delete.
@@ -72,7 +74,8 @@ class RouteGrid extends Grid<RouteResponse> {
 
     private boolean matches(RouteResponse route) {
         return searchText.isEmpty()
-                || String.join(" ", text(route.pathPattern()), text(route.uri()), text(route.rewritePath()))
+                || String.join(" ", text(route.pathPattern()), text(route.uri()), text(route.rewritePath()),
+                        typeName(route))
                         .toLowerCase(Locale.ROOT).contains(searchText);
     }
 
@@ -82,6 +85,10 @@ class RouteGrid extends Grid<RouteResponse> {
         List<T> items = Objects.requireNonNullElse(list, List.of());
         String labels = items.stream().map(label).filter(Objects::nonNull).collect(Collectors.joining(", "));
         return CrudUi.countLink(new RouterLink("", view, routeId), items.size(), labels);
+    }
+
+    private static String typeName(RouteResponse route) {
+        return route.routeType() == null ? "" : text(route.routeType().name());
     }
 
     private static String text(@Nullable String value) {

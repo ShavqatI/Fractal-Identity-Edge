@@ -1,7 +1,9 @@
 package com.icb.identity_edge.gateway.domain.route.ui;
 
 import com.icb.identity_edge.gateway.domain.route.dto.RouteResponse;
+import com.icb.identity_edge.gateway.domain.route.type.dto.RouteTypeResponse;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import org.junit.jupiter.api.Test;
@@ -14,8 +16,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class RouteFormTest {
 
-    private final RouteForm form = new RouteForm();
+    private static final LocalDateTime NOW = LocalDateTime.now();
+    private static final RouteTypeResponse DELEGATED = new RouteTypeResponse(1L, "DELEGATED", "User requests", NOW);
+    private static final RouteTypeResponse M2M = new RouteTypeResponse(2L, "M2M", "Machine to machine", NOW);
+
+    private final RouteForm form = new RouteForm(List.of(DELEGATED, M2M));
     private final TextField uri = field(form, TextField.class, "URI");
+    @SuppressWarnings("unchecked")
+    private final ComboBox<RouteTypeResponse> routeType = field(form, ComboBox.class, "Route type");
     private final IntegerField priority = field(form, IntegerField.class, "Priority");
     private final Checkbox enabled = field(form, Checkbox.class, "Enabled");
 
@@ -28,16 +36,25 @@ class RouteFormTest {
     }
 
     @Test
-    void uri_is_required() {
+    void uri_and_route_type_are_required() {
         form.setRoute(null);
         assertThat(form.toRequest()).isEmpty();
         assertThat(uri.isInvalid()).isTrue();
+        assertThat(routeType.isInvalid()).isTrue();
+
+        uri.setValue("http://service:8080");
+        assertThat(form.toRequest()).isEmpty();
+        assertThat(uri.isInvalid()).isFalse();
+        assertThat(routeType.isInvalid()).isTrue();
     }
 
     @Test
-    void request_has_the_trimmed_uri_and_empty_child_lists() {
-        form.setRoute(new RouteResponse(1L, "/api/**", "http://old:8080", "", false, 3, List.of(), List.of(),
-                LocalDateTime.now()));
+    void editing_selects_the_route_type_and_the_request_has_its_id() {
+        // A different instance with the same id, as it comes back from the gateway.
+        var type = new RouteTypeResponse(2L, "M2M", "Machine to machine", NOW);
+        form.setRoute(new RouteResponse(1L, "/api/**", "http://old:8080", "", false, 3, type, List.of(), List.of(),
+                NOW));
+        assertThat(routeType.getValue()).isSameAs(M2M);
         assertThat(priority.getValue()).isEqualTo(3);
         assertThat(enabled.getValue()).isFalse();
 
@@ -45,8 +62,17 @@ class RouteFormTest {
         var request = form.toRequest().orElseThrow();
 
         assertThat(request.uri()).isEqualTo("lb://ibanking");
+        assertThat(request.routeTypeId()).isEqualTo(2L);
         assertThat(request.enabled()).isFalse();
         assertThat(request.filters()).isEmpty();
         assertThat(request.predicates()).isEmpty();
+    }
+
+    @Test
+    void a_route_without_a_type_leaves_the_picker_empty() {
+        form.setRoute(new RouteResponse(1L, "/api/**", "http://old:8080", "", true, 1, null, List.of(), List.of(),
+                NOW));
+        assertThat(routeType.isEmpty()).isTrue();
+        assertThat(form.toRequest()).isEmpty();
     }
 }
