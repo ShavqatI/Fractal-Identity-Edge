@@ -1,6 +1,9 @@
 package com.icb.identity_edge.authserver.domain.open_authorization.client.ui;
 
+import com.icb.identity_edge.authserver.domain.open_authorization.authentication_method.AuthenticationMethodService;
+import com.icb.identity_edge.authserver.domain.open_authorization.authorization_grant_type.AuthorizationGrantTypeService;
 import com.icb.identity_edge.authserver.domain.open_authorization.client.ClientService;
+import com.icb.identity_edge.authserver.domain.open_authorization.scope.ScopeService;
 import com.icb.identity_edge.authserver.domain.open_authorization.client.dto.ChangeSecretRequest;
 import com.icb.identity_edge.authserver.domain.open_authorization.client.dto.ClientResponse;
 import com.icb.identity_edge.authserver.domain.open_authorization.client.dto.ResetSecretRequest;
@@ -48,6 +51,9 @@ class ClientView extends VerticalLayout {
     private static final Logger log = LoggerFactory.getLogger(ClientView.class);
 
     private final ClientService clientService;
+    private final AuthenticationMethodService authenticationMethodService;
+    private final AuthorizationGrantTypeService authorizationGrantTypeService;
+    private final ScopeService scopeService;
     private final ClientGrid grid = new ClientGrid();
 
     private final Button addButton = new Button("Add", VaadinIcon.PLUS.create(), event -> openForm(null));
@@ -64,8 +70,12 @@ class ClientView extends VerticalLayout {
             .addItem(CrudUi.menuLabel(VaadinIcon.LOCK, "Lock"), event -> toggleLockOfSelected());
     private final Button refreshButton = CrudUi.refreshButton(event -> refresh());
 
-    ClientView(ClientService clientService) {
+    ClientView(ClientService clientService, AuthenticationMethodService authenticationMethodService,
+               AuthorizationGrantTypeService authorizationGrantTypeService, ScopeService scopeService) {
         this.clientService = clientService;
+        this.authenticationMethodService = authenticationMethodService;
+        this.authorizationGrantTypeService = authorizationGrantTypeService;
+        this.scopeService = scopeService;
 
         addButton.addThemeVariants(ButtonVariant.PRIMARY);
         deleteButton.addThemeVariants(ButtonVariant.ERROR);
@@ -247,9 +257,27 @@ class ClientView extends VerticalLayout {
         return !empty;
     }
 
+    /**
+     * The authentication methods, grant types and scopes a new client can be given. When they cannot be loaded the
+     * form still opens, without them; they can be added afterwards on the client's pages.
+     */
+    private ClientForm.Choices loadChoices() {
+        try {
+            return new ClientForm.Choices(authenticationMethodService.findAll(),
+                    authorizationGrantTypeService.findAll(), scopeService.findAll());
+        } catch (RestClientException e) {
+            log.warn("Failed to load client choices", e);
+            Notification.show("Could not load authentication methods, grant types or scopes. Create the client and "
+                            + "add them on its pages.", 5000, Notification.Position.BOTTOM_END)
+                    .addThemeVariants(NotificationVariant.WARNING);
+            return ClientForm.Choices.NONE;
+        }
+    }
+
     /** Opens the form for a new client ({@code client} is {@code null}) or for editing {@code client}. */
     private void openForm(@Nullable ClientResponse client) {
-        var form = new ClientForm();
+        // The lists are only chosen for a new client (see ClientForm), so only then are they loaded.
+        var form = new ClientForm(client == null ? loadChoices() : ClientForm.Choices.NONE);
         form.setClient(client);
 
         var dialog = new Dialog(client == null ? "New client" : "Edit client " + client.name());
