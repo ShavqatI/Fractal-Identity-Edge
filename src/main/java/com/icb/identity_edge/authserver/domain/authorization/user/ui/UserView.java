@@ -1,5 +1,7 @@
 package com.icb.identity_edge.authserver.domain.authorization.user.ui;
 
+import com.icb.identity_edge.authserver.domain.authorization.role.RoleService;
+import com.icb.identity_edge.authserver.domain.authorization.role.dto.RoleResponse;
 import com.icb.identity_edge.authserver.domain.authorization.user.UserService;
 import com.icb.identity_edge.authserver.domain.authorization.user.dto.ChangePasswordRequest;
 import com.icb.identity_edge.authserver.domain.authorization.user.dto.ResetPasswordRequest;
@@ -49,6 +51,7 @@ class   UserView extends VerticalLayout {
     private static final Logger log = LoggerFactory.getLogger(UserView.class);
 
     private final UserService userService;
+    private final RoleService roleService;
     private final Validator validator;
     private final UserGrid grid = new UserGrid();
 
@@ -66,8 +69,9 @@ class   UserView extends VerticalLayout {
             .addItem(CrudUi.menuLabel(VaadinIcon.LOCK, "Lock"), event -> toggleLockOfSelected());
     private final Button refreshButton = CrudUi.refreshButton(event -> refresh());
 
-    UserView(UserService userService, Validator validator) {
+    UserView(UserService userService, RoleService roleService, Validator validator) {
         this.userService = userService;
+        this.roleService = roleService;
         this.validator = validator;
 
         addButton.addThemeVariants(ButtonVariant.PRIMARY);
@@ -256,7 +260,8 @@ class   UserView extends VerticalLayout {
 
     /** Opens the form for a new user ({@code user} is {@code null}) or for editing {@code user}. */
     private void openForm(@Nullable UserResponse user) {
-        var form = new UserForm(validator);
+        // Roles are only chosen for a new user (see UserForm), so only then are they loaded.
+        var form = new UserForm(validator, user == null ? loadRoles() : List.of());
         form.setUser(user);
 
         var dialog = new Dialog(user == null ? "New user" : "Edit user " + user.username());
@@ -285,6 +290,21 @@ class   UserView extends VerticalLayout {
         CrudUi.saveShortcut(save);
         dialog.getFooter().add(cancel, save);
         dialog.open();
+    }
+
+    /**
+     * All roles, for the role picker of a new user. When they cannot be loaded the form still opens, without roles;
+     * they can be added afterwards on the user's Roles page.
+     */
+    private List<RoleResponse> loadRoles() {
+        try {
+            return roleService.findAll();
+        } catch (RestClientException e) {
+            log.warn("Failed to load roles", e);
+            Notification.show("Could not load roles. Create the user and add roles on its Roles page.", 5000,
+                    Notification.Position.BOTTOM_END).addThemeVariants(NotificationVariant.WARNING);
+            return List.of();
+        }
     }
 
     private static void confirm(String header, String text, String confirmText, Runnable onConfirm) {
