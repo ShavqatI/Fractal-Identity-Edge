@@ -24,4 +24,9 @@ public record ClientRequest(
         List<ClientSettingRequest> settings,
         List<ClientTokenSettingRequest> tokenSettings
 ) {
+    /** Hides the client secret, so it never ends up in a log. */
+    @Override
+    public String toString() {
+        return "ClientRequest[name=" + name + ", clientId=" + clientId + ", clientSecret=****, enabled=" + enabled + "]";
+    }
 }

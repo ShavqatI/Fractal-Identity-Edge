@@ -21,4 +21,10 @@ public record UserRequest(
         boolean passwordChangeRequired,
 
         List<UserRoleRequest> roles
-) { }
+) {
+    /** Hides the password, so it never ends up in a log. */
+    @Override
+    public String toString() {
+        return "UserRequest[username=" + username + ", password=****, passwordChangeRequired=" + passwordChangeRequired + ", roles=" + roles + "]";
+    }
+}
