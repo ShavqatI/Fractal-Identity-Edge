@@ -1,14 +1,15 @@
 package com.icb.identity_edge.gateway.domain.traffic_log;
 
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
+import com.icb.identity_edge.gateway.domain.traffic_log.dto.PageResponse;
 import com.icb.identity_edge.gateway.domain.traffic_log.dto.TrafficLogResponse;
+import reactor.core.publisher.Mono;
 
+/** The gateway's traffic log, read page by page, newest entry first. {@code page} is zero-based. */
 public interface TrafficLogService {
 
-    Flux<TrafficLogResponse> findAll();
+    Mono<PageResponse<TrafficLogResponse>> findAll(int page, int size);
 
     Mono<TrafficLogResponse> findById(Long id);
 
-    Flux<TrafficLogResponse> findByUri(String uri);
+    Mono<PageResponse<TrafficLogResponse>> findByUri(String uri, int page, int size);
 }
