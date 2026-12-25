@@ -34,7 +34,7 @@ import java.util.function.Function;
  * existing ones. Redirect URIs, settings and token settings, and the lists of existing clients, are managed on their
  * own pages, opened from the link columns of the Clients page.
  */
-class ClientForm extends FormLayout {
+class  ClientForm extends FormLayout {
 
     /** What the pickers of a new client offer; each list is empty when it could not be loaded. */
     record Choices(List<AuthenticationMethodResponse> authenticationMethods,
