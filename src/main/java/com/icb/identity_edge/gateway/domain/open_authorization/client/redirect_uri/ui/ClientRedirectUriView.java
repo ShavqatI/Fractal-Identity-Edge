@@ -64,7 +64,7 @@ public class ClientRedirectUriView extends ClientChildView<ClientRedirectUriResp
 
     @Override
     protected String searchText(ClientRedirectUriResponse item) {
-        return text(item.uri(), item.description());
+        return text(item.uri(), ClientRedirectUriForm.label(item.type()), item.description());
     }
 
     @Override
