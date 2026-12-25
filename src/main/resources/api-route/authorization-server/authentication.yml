@@ -4,3 +4,13 @@ authorization-server:
     authenticate:
       url: "${authorization-server.authentication.base-url}authenticate"
       method: POST
+    authorize:
+      url: "${authorization-server.authentication.base-url}oauth2/authorize"
+    token:
+      url: "${authorization-server.authentication.base-url}oauth2/token"
+    # OAuth client of identity-edge. The default secret is for local development: set IDENTITY_EDGE_CLIENT_SECRET elsewhere.
+    client:
+      client-id: "${IDENTITY_EDGE_CLIENT_ID:identity_egde}"
+      client-secret: "${IDENTITY_EDGE_CLIENT_SECRET:IdentityEgde#$2026}"
+      # Must be registered for the client on the authorization server. Only used to receive the code, never opened.
+      redirect-uri: "${IDENTITY_EDGE_REDIRECT_URI:http://localhost:7000/login/oauth2/code/identity_egde}"

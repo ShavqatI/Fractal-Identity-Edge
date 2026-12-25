@@ -1,3 +1,5 @@
 api:
-  authorization-base-url: "https://dev-sso.icb.tj/"
-  gateway-base-url: "https://dev-api-gateway.icb.tj/"
+  authorization-base-url: "http://localhost:9000/"
+  #authorization-base-url: "https://dev-sso.icb.tj/"
+  gateway-base-url: "http://localhost:9002/"
+  #gateway-base-url: "https://dev-api-gateway.icb.tj/"

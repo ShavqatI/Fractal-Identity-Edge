@@ -5,15 +5,16 @@ import org.springframework.security.authentication.AuthenticationServiceExceptio
 import org.springframework.security.authentication.BadCredentialsException;
 
 /**
- * Checks user credentials against the SSO (authorization server).
+ * Checks user credentials against the SSO (authorization server) and gets an access token for the user.
  */
 public interface AuthenticationService {
 
     /**
-     * Sends the credentials to the SSO {@code authenticate} endpoint.
+     * Logs the user in to the SSO and gets an access token for them with the identity-edge OAuth client.
      *
+     * @return the access token to send to the authorization server and the gateway
      * @throws BadCredentialsException        if the SSO rejects the username or password
-     * @throws AuthenticationServiceException if the SSO cannot be reached or answers with an unexpected error
+     * @throws AuthenticationServiceException if the SSO cannot be reached or does not issue a token
      */
-    void authenticate(AuthenticateRequest request);
+    String authenticate(AuthenticateRequest request);
 }
